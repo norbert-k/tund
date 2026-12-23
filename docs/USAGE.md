@@ -1,20 +1,13 @@
 # TunD — Usage
 
-## Pre-built releases
-
-Pre-built binaries are available on the [releases page](https://github.com/danterolle/tund/releases).
-
-Release assets include desktop GUI bundles and standalone CLI binaries:
+## Downloads
 
 | Asset | Contents |
 |---|---|
-| `tund-windows-x86_64.zip` | Full Windows bundle. Includes GUI + CLI + Flutter runtime + `wintun.dll`. Keep all files together. |
-| `tund-gui-darwin-universal.zip` | macOS GUI bundle for Apple Silicon and Intel. Run `tund-gui.command` from the extracted folder. |
-| `tund-cli-darwin-universal` | Standalone macOS CLI binary. |
-| `tund-gui-linux-x86_64.tar.gz` | Linux desktop GUI bundle with the CLI included. |
-| `tund-cli-linux-x86_64` | Standalone Linux CLI binary. |
+| `tund-windows.zip` | The app, `tund-cli.exe` and `wintun.dll`. Keep all files together. |
+| `tund-linux.tar.gz` | The app and `tund-cli`. |
 
-The CLI examples below use `./tund-cli`; release binary names may differ. GUI-specific notes are in the [GUI README](../gui/README.md).
+The examples below use `./tund-cli`.
 
 ## Choose a network key
 
@@ -65,7 +58,7 @@ On Windows:
 .\tund-cli.exe client -s <server_ip> --key-stdin
 ```
 
-Run that command from an Administrator terminal on Windows. The GUI release relaunches through UAC before it opens.
+Run that command from an Administrator terminal on Windows.
 
 Options:
 
@@ -82,7 +75,7 @@ Options:
 
 ## Play over Tailscale
 
-Start TunD without arguments on every PC. See the [README](../README.md#play-lan-games-over-tailscale) for the steps.
+See the [README](../README.md#play-lan-games-over-tailscale). `./tund-cli install` sets up the background service without the app, `./tund-cli uninstall` removes it, and `./tund-cli` runs it in this terminal only.
 
 ## Example
 

@@ -25,5 +25,5 @@ ifneq ($(filter MINGW%,$(UNAME_S)),)
     TARGET   := tund-cli.exe
     EXEEXT   := .exe
     RUN_PREFIX :=
-    LDFLAGS  := -static-libgcc -static -lws2_32 -liphlpapi -lpthread -luser32 -ladvapi32 -lshell32
+    LDFLAGS  := -static-libgcc -static -lws2_32 -liphlpapi -lpthread -luser32 -ladvapi32 -lshell32 -lole32
 endif

@@ -148,7 +148,7 @@ On every machine that should join the LAN:
 sudo ./tund-cli client -s <server_ip> --key-stdin
 ```
 
-Generate a long random key first and use the same key everywhere. Clients can paste or type it when prompted. The GUI sends the key through stdin so it does not appear in the process list. The CLI still requires administrator/root privileges for TUN setup. See the [GUI README](gui/README.md) for details.
+Generate a long random key first and use the same key everywhere. Clients can paste or type it when prompted. The CLI still requires administrator/root privileges for TUN setup.
 
 Pre-built binaries are available on the [releases page](https://github.com/danterolle/tund/releases). See [Usage](docs/USAGE.md) for full instructions.
 
@@ -160,7 +160,7 @@ Pre-built binaries are available on the [releases page](https://github.com/dante
 - **Zero registration** — no accounts or external service
 - **NAT-friendly clients** — clients only need outbound UDP to a reachable server
 - **Cross-platform** — Windows/macOS/Linux
-- **Flutter desktop GUI** — optional launcher for non-terminal users, documented in [`gui/README.md`](gui/README.md)
+- **Desktop app** — sets up the background service and shows who is online, see [`gui/README.md`](gui/README.md)
 - **Single CLI binary** — server and client modes in one program
 - **IPv4 broadcast support** — useful for LAN-style discovery in compatible games
 - **Automatic reconnect** — clients recreate the tunnel after temporary server interruptions
@@ -188,7 +188,7 @@ If every machine is already on the same physical LAN and can reach the game host
 - [Technical documentation](docs/TECHNICAL.md)
 - [Release checklist](docs/RELEASE.md)
 - [Changelog](CHANGELOG.md)
-- [GUI README](gui/README.md)
+- [App README](gui/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 
