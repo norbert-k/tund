@@ -67,6 +67,44 @@ jobs:
           Rename-Item TunD/tund-gui.exe TunD.exe
           Copy-Item cli/* TunD
           Compress-Archive TunD tund-windows.zip
+      # Installs the service with the real network driver. Only Tailscale itself is pretend.
+      - name: Try it on this Windows machine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = "$env:ProgramFiles\Tailscale"
+          New-Item -ItemType Directory $dir -Force | Out-Null
+          gcc -static -o "$dir\tailscale.exe" tests/service/fake_tailscale.c
+          $card = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).InterfaceIndex
+          New-NetIPAddress -InterfaceIndex $card -IPAddress 100.64.1.2 -PrefixLength 32 | Out-Null
+          function Ask($command) {
+            try {
+              $client = [Net.Sockets.TcpClient]::new('127.0.0.1', 9910)
+              $writer = [IO.StreamWriter]::new($client.GetStream()); $writer.Write("tund 1 $command`n"); $writer.Flush()
+              [IO.StreamReader]::new($client.GetStream()).ReadToEnd() | ConvertFrom-Json
+            } catch { $null }
+          }
+          function Wait-For($status) {
+            foreach ($i in 1..40) { $state = Ask status; if ($state.status -eq $status) { return $state }; Start-Sleep 1 }
+            $task = Get-ScheduledTask TunD -ErrorAction SilentlyContinue | Get-ScheduledTaskInfo
+            Write-Output "::error::wanted $status, got $($state | ConvertTo-Json -Compress), task $($task.LastTaskResult)"
+            exit 1
+          }
+          & TunD\tund-cli.exe install
+          $state = Wait-For ready
+          $adapter = Get-NetIPAddress -IPAddress 10.64.1.2
+          $metric = (Get-NetIPInterface -InterfaceIndex $adapter.InterfaceIndex -AddressFamily IPv4)
+          Write-Output "::notice::ready at $($state.address)/$($adapter.PrefixLength), metric $($metric.InterfaceMetric), MTU $($metric.NlMtu)"
+          if ($adapter.PrefixLength -ne 10 -or $metric.InterfaceMetric -ne 1 -or $metric.NlMtu -ne 1248) { exit 1 }
+          Ask off | Out-Null; Wait-For off | Out-Null
+          Ask on | Out-Null; Wait-For ready | Out-Null
+          & TunD\tund-cli.exe install; Wait-For ready | Out-Null
+          & TunD\tund-cli.exe uninstall
+          Start-Sleep 2
+          if ((Ask status) -or (Test-Path "$env:ProgramFiles\TunD") -or (Get-ScheduledTask TunD -ErrorAction SilentlyContinue)) {
+            Write-Output "::error::uninstall left something behind"; exit 1
+          }
+          Write-Output "::notice::install, off, on, update and uninstall work"
       - uses: actions/upload-artifact@v4
         with:
           name: tund-windows

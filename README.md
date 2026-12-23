@@ -19,7 +19,7 @@ It is self-hosted and cross-platform. The C core stays dependency-light: Linux a
 > **Scope:** TunD encrypts traffic in transit between each endpoint and the TunD server. It is not end-to-end against the server itself. Use a long random shared key.
 
 <p align="center">
-  <img src="web/assets/gui-preview.png" width="760" alt="TunD desktop GUI running on Windows">
+  <img src="web/assets/gui-preview.png" width="380" alt="The TunD app with two friends online">
 </p>
 
 ## Table of contents
