@@ -1,4 +1,4 @@
-.PHONY: gui-check gui-clean
+.PHONY: gui-check gui-clean mac-app
 
 GUI_GENERATED_DIRS := \
 	gui/.dart_tool \
@@ -16,3 +16,12 @@ gui-check:
 		exit 1; \
 	fi
 	cd gui && flutter pub get && flutter analyze && flutter test
+
+# The Mac app, built on a Mac: dist/TunD.app
+mac-app: macos-universal
+	cd gui && flutter config --enable-macos-desktop >/dev/null && flutter build macos --release
+	rm -rf $(DIST)/TunD.app
+	cp -R gui/build/macos/Build/Products/Release/tund-gui.app $(DIST)/TunD.app
+	cp $(MACOS_UNIVERSAL_TARGET) $(DIST)/TunD.app/Contents/MacOS/tund-cli
+	codesign --force --deep --sign - $(DIST)/TunD.app
+	@echo "  ✓ Built $(DIST)/TunD.app"

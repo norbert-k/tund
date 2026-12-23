@@ -62,7 +62,8 @@ static void relaunch_with_sudo(int argc, char *argv[]) {
 
 app_startup_result_t app_prepare_runtime(int argc, char *argv[], const config_t *cfg) {
     if (geteuid() == 0) return APP_STARTUP_OK;
-    if (cfg->mode == MODE_AUTO && app_stdin_is_tty()) relaunch_with_sudo(argc, argv);
+    if (cfg->mode != MODE_SERVER && cfg->mode != MODE_CLIENT && app_stdin_is_tty())
+        relaunch_with_sudo(argc, argv);
 
     const char *mode = (argc > 1) ? argv[1] : "";
     if (app_stderr_is_tty()) {

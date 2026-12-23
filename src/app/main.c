@@ -4,6 +4,7 @@
 #include "log.h"
 #include "platform.h"
 #include "server.h"
+#include "service.h"
 #include "client.h"
 
 int g_log_level = LOG_LEVEL_INFO;
@@ -46,7 +47,11 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    if (cfg.mode == MODE_INSTALL) return service_install() < 0 ? 1 : 0;
+    if (cfg.mode == MODE_UNINSTALL) return service_uninstall() < 0 ? 1 : 0;
+
     app_setup_signals();
+    if (cfg.mode == MODE_SERVICE) return service_run() < 0 ? 1 : 0;
     app_setup_stdin_control();
 
     if (cfg.mode == MODE_AUTO) {

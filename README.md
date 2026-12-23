@@ -39,28 +39,17 @@ Tailscale connects your PCs, but games cannot find each other over it because it
 
 **You need** Tailscale installed and connected on every PC, with all of them on the same tailnet.
 
-### 1. Start TunD on every PC
+### 1. Set up TunD on every PC
 
-**Windows**
+| System | Do this |
+|---|---|
+| Windows | Download [tund-windows.zip](https://github.com/norbert-k/tund/releases/latest/download/tund-windows.zip), extract it and open `TunD.exe`. |
+| Linux, Steam Deck (Desktop Mode) | Download [tund-linux.tar.gz](https://github.com/norbert-k/tund/releases/latest/download/tund-linux.tar.gz), extract it and open `tund-gui`. |
+| macOS | Build it once with [Flutter](https://docs.flutter.dev/get-started/install) and Xcode: `make mac-app`, then open `dist/TunD.app`. |
 
-1. Download [tund-tailscale-windows.zip](https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-windows.zip) and extract it.
-2. Double-click `TunD.exe` and accept the administrator prompt. Keep `wintun.dll` in the same folder.
+Click **Set up TunD** and allow it. From then on TunD runs in the background and starts with the computer. You can close the window.
 
-Tick **Start with Windows** to have it always ready. Closing the window keeps TunD running in the tray, and right-clicking the icon quits it. To update, quit TunD and start the new version once.
-
-**Linux and Steam Deck** (on the Deck, use Konsole in Desktop Mode)
-
-```bash
-curl -fL -o tund https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-linux
-chmod +x tund && ./tund
-```
-
-**macOS**
-
-```bash
-curl -fL -o tund https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-macos
-chmod +x tund && ./tund
-```
+To update, open the new version and click **Update TunD**. To remove it, use the menu in the corner.
 
 ### 2. Wait for your friends to appear
 
@@ -88,12 +77,12 @@ Open the game's LAN mode. One person hosts and the others join. If the game asks
 |---|---|
 | `Waiting for Tailscale` | Open Tailscale and connect it. |
 | A friend never appears | Check that they are online in Tailscale and running TunD too. If you changed your Tailscale access rules, allow UDP 9909 between the PCs. |
-| The friend appears but the game finds nothing | Allow the game through the firewall on both PCs, for public networks too. Or, if you trust everyone, tick **Trust friends like a home network** on both. Restart the game after starting TunD. |
-| `Failed to start` or `Could not start` | Another copy of TunD is running, or `wintun.dll` is not next to `TunD.exe`. |
+| The friend appears but the game finds nothing | Allow the game through the firewall on both PCs, for public networks too. Restart the game after starting TunD. |
+| `Could not start` | The window says why. It tries again by itself every 10 seconds. |
 | Linux: nobody can be reached | Turn off the Tailscale exit node. |
-| Steam Deck asks for a password you never set | Run `passwd` once to set one. |
+| Steam Deck asks for a password you never set | Run `passwd` once in Konsole to set one. |
 
-On Windows, right-click the tray icon and choose **Show log** for details.
+Without the app: `tund-cli` runs TunD in a terminal, and `tund-cli install` sets up the background service.
 
 ## Project rationale
 

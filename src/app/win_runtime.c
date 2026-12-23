@@ -82,8 +82,10 @@ bool win_runtime_relaunch_as_admin(int argc, char *argv[]) {
         return false;
     }
 
-    HINSTANCE result =
-        ShellExecuteA(NULL, "runas", exe_path, params[0] ? params : NULL, NULL, SW_SHOWNORMAL);
+    /* The desktop app starts these, and a console window flashing by would only confuse. */
+    bool quiet = argc > 1 && strstr(argv[1], "install") != NULL;
+    HINSTANCE result = ShellExecuteA(NULL, "runas", exe_path, params[0] ? params : NULL, NULL,
+                                     quiet ? SW_HIDE : SW_SHOWNORMAL);
     if ((INT_PTR)result <= 32) {
         fprintf(stderr, "Error: UAC relaunch failed or was cancelled (code %ld).\n",
                 (long)(INT_PTR)result);

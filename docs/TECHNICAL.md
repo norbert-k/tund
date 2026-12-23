@@ -42,6 +42,10 @@ Without arguments, TunD runs as a companion to Tailscale (`src/core/auto/`):
 - When Tailscale disconnects or its address changes, TunD closes its card, waits, and starts over.
 - Tailscale discovery messages are dropped so that Tailscale never routes itself through TunD.
 
+The background service (`src/service/`) runs auto mode and starts with the computer: a systemd unit on Linux, a launchd daemon on macOS and a scheduled task on Windows. It answers the desktop app on `127.0.0.1:9910`. Any program on the computer can see who is online and turn TunD on or off, but nothing else. The program lives in a folder that only administrators can change.
+
+macOS sends `255.255.255.255` and multicast only through the real network card. TunD picks up what this Mac sends there with BPF (`src/tun/darwin/capture.c`) and passes it on.
+
 The sections below describe the server and client modes.
 
 ## Virtual network

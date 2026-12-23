@@ -18,6 +18,8 @@ int tun_set_ip(tun_device_t *dev, uint32_t ip, uint32_t netmask) {
     struct in_addr ip_addr = {.s_addr = ip};
     struct in_addr mask_addr = {.s_addr = netmask};
     uint32_t net = ntohl(ip) & ntohl(netmask);
+    dev->ip = ip;
+    dev->broadcast = htonl(net | ~ntohl(netmask));
     struct in_addr dst_addr = {.s_addr = htonl(net | 1)};
     if (ip == dst_addr.s_addr) dst_addr.s_addr = htonl(net | 2);
 

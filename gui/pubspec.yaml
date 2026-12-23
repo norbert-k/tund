@@ -1,7 +1,7 @@
 name: tund_gui
-description: Minimal desktop GUI launcher for Tund.
+description: Desktop app for TunD.
 publish_to: "none"
-version: 3.0.0+300
+version: 3.1.0+310
 
 environment:
   sdk: ^3.5.0

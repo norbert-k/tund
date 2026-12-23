@@ -1,55 +1,104 @@
-name: Tailscale build
+name: TunD
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
     tags: ['tailscale-v*']
   workflow_dispatch:
 
+env:
+  FLUTTER_VERSION: '3.44.6'
+
 jobs:
-  windows-linux:
+  linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 unzip zip
-      - run: make test
-      - run: make windows-app
-      - run: make tund-static TARGET=tund-static LDFLAGS="-pthread -static"
-      - name: Package
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: >-
+          sudo apt-get update && sudo apt-get install -y clang clangd clang-format cmake ninja-build
+          pkg-config libgtk-3-dev gcc-mingw-w64-x86-64 unzip
+      - run: make format-check lint test sanitize
+      - run: make gui-check
+      - name: Build TunD for Linux and Windows
         run: |
-          mkdir out
-          cp dist/TunD.exe out/
-          cp dist/wintun.dll out/
-          (cd out && zip ../tund-tailscale-windows.zip TunD.exe wintun.dll)
-          cp tund-static tund-tailscale-linux
+          make tund-static TARGET=tund-static LDFLAGS="-pthread -static"
+          make windows
+      - name: Build the Linux app
+        run: |
+          (cd gui && flutter build linux --release)
+          mv gui/build/linux/x64/release/bundle TunD
+          cp tund-static TunD/tund-cli
+          tar -czf tund-linux.tar.gz TunD
       - uses: actions/upload-artifact@v4
         with:
-          name: tund-tailscale-windows-linux
+          name: tund-linux
+          path: tund-linux.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-cli
           path: |
-            tund-tailscale-windows.zip
-            tund-tailscale-linux
+            dist/tund-cli.exe
+            dist/wintun.dll
 
+  windows:
+    needs: linux
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-cli
+          path: cli
+      - name: Build the Windows app
+        shell: pwsh
+        run: |
+          cd gui
+          flutter build windows --release
+          cd ..
+          Move-Item gui/build/windows/x64/runner/Release TunD
+          Rename-Item TunD/tund-gui.exe TunD.exe
+          Copy-Item cli/* TunD
+          Compress-Archive TunD tund-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tund-windows
+          path: tund-windows.zip
+
+  # Only by hand, because Mac machines are not available to every account.
   macos:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: make test
-      - run: make macos-universal
-      - run: cp dist/tund-cli-darwin-universal tund-tailscale-macos
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: make test mac-app
+      - run: ditto -c -k --keepParent dist/TunD.app tund-macos.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: tund-tailscale-macos
-          path: tund-tailscale-macos
+          name: tund-macos
+          path: tund-macos.zip
 
   release:
     if: startsWith(github.ref, 'refs/tags/tailscale-v')
-    needs: [windows-linux, macos]
+    needs: [linux, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: tund-*
           merge-multiple: true
           path: release
       - uses: softprops/action-gh-release@v2
