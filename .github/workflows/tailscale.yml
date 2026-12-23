@@ -88,17 +88,18 @@ jobs:
           Compress-Archive TunD tund-windows.zip
       # Installs the service with the real network driver. Only Tailscale itself is pretend.
       - name: Try it on this Windows machine
+        timeout-minutes: 6
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $dir = "$env:ProgramFiles\Tailscale"
           New-Item -ItemType Directory $dir -Force | Out-Null
           gcc -static -o "$dir\tailscale.exe" tests/service/fake_tailscale.c
-          $card = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).InterfaceIndex
-          New-NetIPAddress -InterfaceIndex $card -IPAddress 100.64.1.2 -PrefixLength 32 | Out-Null
+          # Not on the real network card: that would turn off DHCP and cut this machine off.
+          New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress 100.64.1.2 -PrefixLength 32 | Out-Null
           function Ask($command) {
             try {
-              $client = [Net.Sockets.TcpClient]::new('127.0.0.1', 9910)
+              $client = [Net.Sockets.TcpClient]::new('127.0.0.1', 9910); $client.ReceiveTimeout = 5000
               $writer = [IO.StreamWriter]::new($client.GetStream()); $writer.Write("tund 1 $command`n"); $writer.Flush()
               [IO.StreamReader]::new($client.GetStream()).ReadToEnd() | ConvertFrom-Json
             } catch { $null }
