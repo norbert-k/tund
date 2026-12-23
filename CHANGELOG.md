@@ -6,6 +6,9 @@
 
 - Auto mode: start TunD without arguments to play LAN games with every PC on your Tailscale network.
 
+- Auto mode asks for administrator rights itself on Linux and macOS.
+- Small Tailscale downloads for Windows, Linux and macOS, built for `tailscale-v*` tags.
+
 ### Fixed
 
 - Relay `255.255.255.255`, which many games use to find each other, and send it to TunD on Windows and Linux.

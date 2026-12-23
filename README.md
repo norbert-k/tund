@@ -24,6 +24,7 @@ It is self-hosted and cross-platform. The C core stays dependency-light: Linux a
 
 ## Table of contents
 
+- [Play LAN games over Tailscale](#play-lan-games-over-tailscale)
 - [Project rationale](#project-rationale)
 - [How it works](#how-it-works)
 - [Quick start](#quick-start)
@@ -31,6 +32,59 @@ It is self-hosted and cross-platform. The C core stays dependency-light: Linux a
 - [Game compatibility](#game-compatibility)
 - [Documentation](#documentation)
 - [License](#license)
+
+## Play LAN games over Tailscale
+
+Tailscale connects your PCs, but games cannot find each other over it because it carries no broadcast. TunD fixes that. There is no server, key or IP address to set up.
+
+**You need** Tailscale installed and connected on every PC, with all of them on the same tailnet.
+
+### 1. Start TunD on every PC
+
+**Windows**
+
+1. Download [tund-tailscale-windows.zip](https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-windows.zip) and extract it.
+2. Double-click `TunD.exe` and accept the administrator prompt. Keep `wintun.dll` in the same folder.
+
+**Linux and Steam Deck** (on the Deck, use Konsole in Desktop Mode)
+
+```bash
+curl -fL -o tund https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-linux
+chmod +x tund && ./tund
+```
+
+**macOS**
+
+```bash
+curl -fL -o tund https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-macos
+chmod +x tund && ./tund
+```
+
+### 2. Wait for your friends to appear
+
+```text
+Ready. You are 10.64.1.2 (pc). Start your game and use its LAN mode.
++ keita-pc joined as 10.64.1.1 (12 ms)
+```
+
+### 3. Play
+
+Open the game's LAN mode. One person hosts and the others join. Leave the TunD window open while you play, and close it when you are done.
+
+If the game asks which network to use, choose the address TunD showed you. It is your Tailscale address with `100` replaced by `10`.
+
+### If something does not work
+
+| Problem | Fix |
+|---|---|
+| `Waiting for Tailscale` | Open Tailscale and connect it. |
+| A friend never appears | Check that they are online in Tailscale and running TunD too. If you changed your Tailscale access rules, allow UDP 9909 between the PCs. |
+| The friend appears but the game finds nothing | Allow the game through the firewall on both PCs, for public networks too. Restart the game after starting TunD. |
+| `Failed to start` | TunD is already running on this PC. |
+| Linux: nobody can be reached | Turn off the Tailscale exit node. |
+| Steam Deck asks for a password you never set | Run `passwd` once to set one. |
+
+Games that need IPv6 or IPX do not work.
 
 ## Project rationale
 
@@ -80,17 +134,7 @@ The Flutter GUI is different: I do not know Flutter well. It exists because it w
 
 ## Quick start
 
-### With Tailscale
-
-Run it on every PC, then use the game's LAN mode. No server, key or addresses:
-
-```bash
-sudo ./tund-cli
-```
-
-On Windows, double-click `tund-cli.exe`. See [Usage](docs/USAGE.md#play-over-tailscale).
-
-### With your own server
+This runs TunD without Tailscale, with your own server.
 
 On the machine that should host the virtual LAN:
 
