@@ -51,9 +51,18 @@ bool app_stdin_is_tty(void) {
     return isatty(STDIN_FILENO);
 }
 
+/* Lets people start auto mode with just ./tund-cli. Returns only if sudo could not start. */
+static void relaunch_with_sudo(int argc, char *argv[]) {
+    char *args[16] = {"sudo", "--"};
+    if (argc > 13) return;
+    for (int i = 0; i < argc; i++) args[i + 2] = argv[i];
+    fprintf(stderr, "TunD needs administrator rights to create the virtual network card.\n");
+    execvp("sudo", args);
+}
+
 app_startup_result_t app_prepare_runtime(int argc, char *argv[], const config_t *cfg) {
-    (void)cfg;
     if (geteuid() == 0) return APP_STARTUP_OK;
+    if (cfg->mode == MODE_AUTO && app_stdin_is_tty()) relaunch_with_sudo(argc, argv);
 
     const char *mode = (argc > 1) ? argv[1] : "";
     if (app_stderr_is_tty()) {

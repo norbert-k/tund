@@ -1,0 +1,57 @@
+name: Tailscale build
+
+on:
+  push:
+    branches: [main]
+    tags: ['tailscale-v*']
+  workflow_dispatch:
+
+jobs:
+  windows-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 unzip zip
+      - run: make test
+      - run: make windows
+      - run: make tund-static TARGET=tund-static LDFLAGS="-pthread -static"
+      - name: Package
+        run: |
+          mkdir out
+          cp dist/tund-cli.exe out/TunD.exe
+          cp dist/wintun.dll out/
+          (cd out && zip ../tund-tailscale-windows.zip TunD.exe wintun.dll)
+          cp tund-static tund-tailscale-linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tund-tailscale-windows-linux
+          path: |
+            tund-tailscale-windows.zip
+            tund-tailscale-linux
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - run: make macos-universal
+      - run: cp dist/tund-cli-darwin-universal tund-tailscale-macos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tund-tailscale-macos
+          path: tund-tailscale-macos
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/tailscale-v')
+    needs: [windows-linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
