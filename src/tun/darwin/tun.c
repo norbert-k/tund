@@ -1,5 +1,6 @@
 #ifdef __APPLE__
 
+#include "capture.h"
 #include "protocol.h"
 #include "tun.h"
 #include "log.h"
@@ -71,6 +72,7 @@ void tun_close(tun_device_t *dev) {
         close(dev->fd);
         dev->fd = -1;
     }
+    capture_close();
 }
 
 int tun_read(tun_device_t *dev, uint8_t *buf, int bufsize) {
@@ -78,12 +80,14 @@ int tun_read(tun_device_t *dev, uint8_t *buf, int bufsize) {
     int maxread = bufsize + 4;
     if (maxread > (int)sizeof(tmp)) maxread = (int)sizeof(tmp);
 
-    struct pollfd pfd;
-    pfd.fd = dev->fd;
-    pfd.events = POLLIN;
+    int shout = capture_next(buf, bufsize, dev->ip);
+    if (shout > 0) return shout;
 
-    int ready = poll(&pfd, 1, 250);
+    struct pollfd fds[2] = {{.fd = dev->fd, .events = POLLIN},
+                            {.fd = capture_update(), .events = POLLIN}};
+    int ready = poll(fds, 2, 250);
     if (ready <= 0) return 0;
+    if (!(fds[0].revents & POLLIN)) return capture_next(buf, bufsize, dev->ip);
 
     int n = (int)read(dev->fd, tmp, (size_t)maxread);
     if (n <= 4) return -1;
@@ -101,6 +105,9 @@ int tun_write(tun_device_t *dev, const uint8_t *buf, int len) {
     uint32_t af = htonl(AF_INET);
     memcpy(tmp, &af, 4);
     memcpy(tmp + 4, buf, (size_t)len);
+    /* A tunnel has no broadcast address on macOS, but it does accept this one. */
+    if (len >= 20 && memcmp(buf + 16, &dev->broadcast, 4) == 0)
+        proto_set_dst_ip(tmp + 4, (uint16_t)len, INADDR_BROADCAST);
 
     int n = (int)write(dev->fd, tmp, (size_t)(len + 4));
     if (n <= 4) return -1;

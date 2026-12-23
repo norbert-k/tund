@@ -15,11 +15,12 @@ const char *win32_errstr(DWORD err) {
     return buf;
 }
 
+/* Only runs programs from System32, so a file planted in the current folder is never used. */
 int run_cmd(const char *exe, const char *args) {
-    char full[4096];
-    int written = strchr(exe, ' ') || strchr(exe, '\t')
-                      ? snprintf(full, sizeof(full), "\"%s\" %s", exe, args)
-                      : snprintf(full, sizeof(full), "%s %s", exe, args);
+    char full[4096], system_dir[MAX_PATH];
+    UINT dir_len = GetSystemDirectoryA(system_dir, sizeof(system_dir));
+    if (dir_len == 0 || dir_len >= sizeof(system_dir)) return -1;
+    int written = snprintf(full, sizeof(full), "\"%s\\%s.exe\" %s", system_dir, exe, args);
     if (written < 0 || written >= (int)sizeof(full)) {
         LOG_ERROR("Command line too long for %s", exe);
         return -1;
@@ -33,7 +34,7 @@ int run_cmd(const char *exe, const char *args) {
     memset(&pi, 0, sizeof(pi));
     si.cb = sizeof(si);
 
-    if (!CreateProcessA(NULL, full, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+    if (!CreateProcessA(NULL, full, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
         DWORD err = GetLastError();
         LOG_ERROR("Failed to start command '%s': %s (error %lu)", full, win32_errstr(err), err);
         return -1;

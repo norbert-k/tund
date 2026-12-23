@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/status.dart';
 import '../theme.dart';
-import 'status_widgets.dart';
 
 class TundShell extends StatelessWidget {
   const TundShell({super.key, required this.child});
@@ -22,9 +20,9 @@ class TundShell extends StatelessWidget {
       child: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(28),
+            padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1160),
+              constraints: const BoxConstraints(maxWidth: 560),
               child: child,
             ),
           ),
@@ -34,57 +32,30 @@ class TundShell extends StatelessWidget {
   }
 }
 
-class TundCard extends StatelessWidget {
-  const TundCard({super.key, required this.child});
+class TundPanel extends StatelessWidget {
+  const TundPanel({
+    super.key,
+    required this.child,
+    this.color = TundColors.border,
+    this.padding = const EdgeInsets.all(16),
+  });
 
   final Widget child;
+  final Color color;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
+    final tinted = color != TundColors.border;
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: padding,
       decoration: BoxDecoration(
-        color: TundColors.card.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: TundColors.border),
+        color: tinted ? color.withValues(alpha: 0.10) : TundColors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+            color: tinted ? color.withValues(alpha: 0.34) : TundColors.border),
       ),
       child: child,
-    );
-  }
-}
-
-class TundHeader extends StatelessWidget {
-  const TundHeader({super.key, required this.status});
-
-  final GuiStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Image.asset(
-            'assets/logo.png',
-            width: 64,
-            height: 64,
-            semanticLabel: 'TunD logo',
-          ),
-        ),
-        const SizedBox(width: 18),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('TunD',
-                  style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900)),
-              Text('Virtual LAN launcher',
-                  style: TextStyle(color: TundColors.muted, fontSize: 15)),
-            ],
-          ),
-        ),
-        TundStatusPill(status: status),
-      ],
     );
   }
 }

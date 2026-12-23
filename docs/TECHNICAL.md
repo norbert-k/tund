@@ -38,7 +38,13 @@ Without arguments, TunD runs as a companion to Tailscale (`src/core/auto/`):
 - `100.64.0.0/10` maps one to one onto `10.64.0.0/10`, so `100.64.1.2` becomes `10.64.1.2`. Addresses cannot clash and need no server.
 - PCs greet each other over UDP 9909 every 3 seconds. Packets then go directly between them, and broadcast and multicast go to everyone who answered.
 - TunD listens on the Tailscale address only and adds no encryption of its own. Tailscale already encrypts and authenticates the traffic. A packet is dropped if its virtual source does not match its Tailscale sender.
+- Some games assume a /24 network and shout to `10.64.x.255`. TunD turns that into a real broadcast, unless a PC has that address.
+- When Tailscale disconnects or its address changes, TunD closes its card, waits, and starts over.
 - Tailscale discovery messages are dropped so that Tailscale never routes itself through TunD.
+
+The background service (`src/service/`) runs auto mode and starts with the computer: a systemd unit on Linux, a launchd daemon on macOS and a scheduled task on Windows. It answers the desktop app on `127.0.0.1:9910`. Any program on the computer can see who is online and turn TunD on or off, but nothing else. The program lives in a folder that only administrators can change.
+
+macOS sends `255.255.255.255` and multicast only through the real network card. TunD picks up what this Mac sends there with BPF (`src/tun/darwin/capture.c`) and passes it on.
 
 The sections below describe the server and client modes.
 
@@ -156,4 +162,4 @@ The key derivation step is not a password-hardening function. A short human-memo
 
 - **Linux:** requires `/dev/net/tun` and root/CAP_NET_ADMIN.
 - **macOS:** uses an OS-managed `utun` interface configured via `ioctl(SIOCAIFADDR)` and `ioctl(SIOCSIFMTU)`; the subnet route is added through `fork`+`exec(/sbin/route)` — no shell processes are spawned. Run with administrator rights.
-- **Windows:** requires Administrator privileges and `wintun.dll` beside the executable. The GUI relaunches through UAC before opening so it can pass the key to `tund-cli` through stdin. The standalone CLI relaunches itself through UAC with the same arguments when possible; `--key-stdin` must already run from an Administrator terminal because stdin cannot be carried through that relaunch. TunD uses `netsh` for adapter IP/MTU configuration. It creates the tunnel route with IP Helper APIs. It then verifies IP address plus route and MTU with IP Helper APIs. It does not modify Windows Firewall automatically.
+- **Windows:** requires Administrator privileges and `wintun.dll` beside the executable. The standalone CLI relaunches itself through UAC with the same arguments when possible; `--key-stdin` must already run from an Administrator terminal because stdin cannot be carried through that relaunch. TunD uses `netsh` for adapter IP/MTU configuration. It creates the tunnel route with IP Helper APIs. It then verifies IP address plus route and MTU with IP Helper APIs. It does not modify Windows Firewall automatically.

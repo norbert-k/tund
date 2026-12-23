@@ -156,6 +156,8 @@ uint32_t proto_get_src_ip(const uint8_t *ip_pkt, uint16_t len);
 /* True for 10.9.0.255, 255.255.255.255 and multicast. Address in network byte order. */
 bool proto_is_group_ip(uint32_t ip);
 int proto_validate_ipv4_packet(const uint8_t *ip_pkt, uint16_t len);
+/* Changes where a valid IPv4 packet goes and corrects its checksums. ip in network byte order. */
+void proto_set_dst_ip(uint8_t *ip_pkt, uint16_t len, uint32_t ip);
 /* The same checks for another virtual subnet. Subnet and netmask in host byte order. */
 bool proto_is_group_ip_in_subnet(uint32_t ip, uint32_t subnet, uint32_t netmask);
 int proto_validate_ipv4_in_subnet(const uint8_t *ip_pkt, uint16_t len, uint32_t subnet,

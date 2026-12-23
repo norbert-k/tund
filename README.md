@@ -3,23 +3,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/danterolle/tund/actions/workflows/build.yml"><img src="https://github.com/danterolle/tund/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <a href="https://github.com/danterolle/tund/releases"><img src="https://img.shields.io/github/v/release/danterolle/tund" alt="Release"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="Platform">
-  <img src="https://img.shields.io/badge/C-C11-informational" alt="C11">
+  <a href="https://github.com/norbert-k/tund/releases/latest"><img src="https://img.shields.io/github/v/release/norbert-k/tund" alt="Release"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Steam%20Deck%20%7C%20macOS-lightgrey" alt="Platform">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
 # TunD
 
-TunD does one thing: it creates a virtual LAN. Built for LAN-party sessions, unreliable physical LANs and direct-IP multiplayer with friends.
+Play LAN games with friends over [Tailscale](https://tailscale.com). TunD runs in the background and makes your PCs look like they are on the same home network, so games find each other.
 
-It is self-hosted and cross-platform. The C core stays dependency-light: Linux and macOS use system networking APIs, while Windows uses Wintun for TUN support.
-
-> **Scope:** TunD encrypts traffic in transit between each endpoint and the TunD server. It is not end-to-end against the server itself. Use a long random shared key.
+This is a fork of [danterolle/tund](https://github.com/danterolle/tund) that adds the Tailscale mode, the background service and a new app. The original way of playing, with your own server, still works.
 
 <p align="center">
-  <img src="web/assets/gui-preview.png" width="760" alt="TunD desktop GUI running on Windows">
+  <img src="web/assets/gui-preview.png" width="380" alt="The TunD app with two friends online">
 </p>
 
 ## Table of contents
@@ -27,7 +23,7 @@ It is self-hosted and cross-platform. The C core stays dependency-light: Linux a
 - [Play LAN games over Tailscale](#play-lan-games-over-tailscale)
 - [Project rationale](#project-rationale)
 - [How it works](#how-it-works)
-- [Quick start](#quick-start)
+- [Without Tailscale](#without-tailscale)
 - [Features](#features)
 - [Game compatibility](#game-compatibility)
 - [Documentation](#documentation)
@@ -39,39 +35,39 @@ Tailscale connects your PCs, but games cannot find each other over it because it
 
 **You need** Tailscale installed and connected on every PC, with all of them on the same tailnet.
 
-### 1. Start TunD on every PC
+### 1. Set up TunD on every PC
 
-**Windows**
+| System | Do this |
+|---|---|
+| Windows | Download [tund-windows.zip](https://github.com/norbert-k/tund/releases/latest/download/tund-windows.zip), extract it and open `TunD.exe`. |
+| Linux, Steam Deck (Desktop Mode) | Download [tund-linux.tar.gz](https://github.com/norbert-k/tund/releases/latest/download/tund-linux.tar.gz), extract it and open `tund-gui`. |
+| macOS | Build it once with [Flutter](https://docs.flutter.dev/get-started/install) and Xcode: `make mac-app`, then open `dist/TunD.app`. |
 
-1. Download [tund-tailscale-windows.zip](https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-windows.zip) and extract it.
-2. Double-click `TunD.exe` and accept the administrator prompt. Keep `wintun.dll` in the same folder.
+Click **Set up TunD** and allow it. From then on TunD runs in the background and starts with the computer. You can close the window.
 
-**Linux and Steam Deck** (on the Deck, use Konsole in Desktop Mode)
+**Steam Deck:** set a password first if you never did, with `passwd` in Konsole. Install Tailscale with [deck-tailscale](https://github.com/tailscale-dev/deck-tailscale). TunD then works in Gaming Mode too, and SteamOS updates keep it.
 
-```bash
-curl -fL -o tund https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-linux
-chmod +x tund && ./tund
-```
-
-**macOS**
-
-```bash
-curl -fL -o tund https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-macos
-chmod +x tund && ./tund
-```
+To update, open the new version and click **Update TunD**. To remove it, use the menu in the corner.
 
 ### 2. Wait for your friends to appear
 
-```text
-Ready. You are 10.64.1.2 (pc). Start your game and use its LAN mode.
-+ keita-pc joined as 10.64.1.1 (12 ms)
-```
+TunD lists every PC on your tailnet that has it open.
 
 ### 3. Play
 
-Open the game's LAN mode. One person hosts and the others join. Leave the TunD window open while you play, and close it when you are done.
+Open the game's LAN mode. One person hosts and the others join. If the game asks which network to use, choose the address TunD shows you. It is your Tailscale address with `100` replaced by `10`.
 
-If the game asks which network to use, choose the address TunD showed you. It is your Tailscale address with `100` replaced by `10`.
+### What works
+
+| Game | What to do |
+|---|---|
+| PC and Steam games with a LAN mode | Nothing. Lobbies show up by themselves. |
+| Games that ask for the host's address | Click the copy button next to your friend in TunD. |
+| Steam games without a LAN mode | They play through Steam, so you do not need TunD. |
+| PC ports and Switch emulators with a LAN mode | If there is a network setting, choose the TunD address. |
+| PPSSPP | The host turns on the built-in ad hoc server. The others enter the host's address. |
+| Emulators that bridge to a network card (pcap) | Do not work, because TunD is not an Ethernet card. |
+| IPX and IPv6 games | Do not work. |
 
 ### If something does not work
 
@@ -80,11 +76,11 @@ If the game asks which network to use, choose the address TunD showed you. It is
 | `Waiting for Tailscale` | Open Tailscale and connect it. |
 | A friend never appears | Check that they are online in Tailscale and running TunD too. If you changed your Tailscale access rules, allow UDP 9909 between the PCs. |
 | The friend appears but the game finds nothing | Allow the game through the firewall on both PCs, for public networks too. Restart the game after starting TunD. |
-| `Failed to start` | TunD is already running on this PC. |
+| `Could not start` | The window says why. It tries again by itself every 10 seconds. |
 | Linux: nobody can be reached | Turn off the Tailscale exit node. |
-| Steam Deck asks for a password you never set | Run `passwd` once to set one. |
+| Steam Deck asks for a password you never set | Run `passwd` once in Konsole to set one. |
 
-Games that need IPv6 or IPX do not work.
+Without the app: `tund-cli` runs TunD in a terminal, and `tund-cli install` sets up the background service.
 
 ## Project rationale
 
@@ -111,9 +107,7 @@ C keeps that layer small, explicit and dependency-light. It also made the projec
 
 ### AI-assisted development
 
-AI was used as a pair-programming assistant during development. The C core matches my own experience and was reviewed, refactored and tested accordingly.
-
-The Flutter GUI is different: I do not know Flutter well. It exists because it was the quickest practical way to provide a cross-platform launcher, so that part relied more heavily on AI assistance and follow-up testing.
+AI was used as a pair-programming assistant, both in the original project and in this fork. The Tailscale mode, the background service and the app were mostly written that way.
 
 ## How it works
 
@@ -132,9 +126,7 @@ The Flutter GUI is different: I do not know Flutter well. It exists because it w
 4. Traffic is tunneled over UDP through the server
 5. Each client gets a virtual IP in the `10.9.0.0/24` range
 
-## Quick start
-
-This runs TunD without Tailscale, with your own server.
+## Without Tailscale
 
 On the machine that should host the virtual LAN:
 
@@ -150,9 +142,9 @@ On every machine that should join the LAN:
 sudo ./tund-cli client -s <server_ip> --key-stdin
 ```
 
-Generate a long random key first and use the same key everywhere. Clients can paste or type it when prompted. The GUI sends the key through stdin so it does not appear in the process list. The CLI still requires administrator/root privileges for TUN setup. See the [GUI README](gui/README.md) for details.
+Generate a long random key first and use the same key everywhere. Clients can paste or type it when prompted. The CLI still requires administrator/root privileges for TUN setup.
 
-Pre-built binaries are available on the [releases page](https://github.com/danterolle/tund/releases). See [Usage](docs/USAGE.md) for full instructions.
+Pre-built binaries are available on the [releases page](https://github.com/norbert-k/tund/releases). See [Usage](docs/USAGE.md) for full instructions.
 
 > **Version compatibility:** TunD 3.0 uses protocol version 5 and cannot connect to 2.x. Upgrade
 > the server and every client together.
@@ -162,7 +154,7 @@ Pre-built binaries are available on the [releases page](https://github.com/dante
 - **Zero registration** — no accounts or external service
 - **NAT-friendly clients** — clients only need outbound UDP to a reachable server
 - **Cross-platform** — Windows/macOS/Linux
-- **Flutter desktop GUI** — optional launcher for non-terminal users, documented in [`gui/README.md`](gui/README.md)
+- **Desktop app** — sets up the background service and shows who is online, see [`gui/README.md`](gui/README.md)
 - **Single CLI binary** — server and client modes in one program
 - **IPv4 broadcast support** — useful for LAN-style discovery in compatible games
 - **Automatic reconnect** — clients recreate the tunnel after temporary server interruptions
@@ -190,7 +182,7 @@ If every machine is already on the same physical LAN and can reach the game host
 - [Technical documentation](docs/TECHNICAL.md)
 - [Release checklist](docs/RELEASE.md)
 - [Changelog](CHANGELOG.md)
-- [GUI README](gui/README.md)
+- [App README](gui/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 

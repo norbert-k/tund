@@ -1,42 +1,21 @@
-# TunD GUI
+# TunD app
 
-Minimal Flutter GUI for Windows/macOS/Linux.
+The window for the TunD background service, built with Flutter for Windows, Linux and macOS.
 
-It starts the existing `tund-cli`; it does not reimplement the tunnel. Keep the GUI and CLI together in release bundles so the launcher can find the executable.
+It does not contain any networking. It talks to the service on `127.0.0.1:9910` (`src/service/service.c`) and runs `tund-cli install` or `tund-cli uninstall`, for which the system asks for permission. The app itself never needs administrator rights.
 
-The GUI code was built with heavier AI assistance than the C core because Flutter is not my area of expertise. The GUI remains intentionally thin: it validates inputs, launches `tund-cli`, shows logs and provides guided error messages.
+`tund-cli` must be in the same folder as the app. On macOS that is `TunD.app/Contents/MacOS`. On Windows `wintun.dll` must be there too.
 
-## Release layout
+- `lib/core/service.dart`: asks the service for its state
+- `lib/core/setup.dart`: the permission prompt of each system
+- `lib/core/controller.dart`: what the window shows
+- `lib/home/page.dart`: the window
 
-- **Windows:** keep these release files in the same extracted folder:
-  - `tund-gui.exe`
-  - `tund-cli.exe`
-  - `wintun.dll`
-  - `flutter_windows.dll`
-  - `data/`
-  The GUI relaunches through UAC before it opens, so it can start `tund-cli` with `--key-stdin`.
-- **macOS:** run `tund-gui.command` next to `tund-gui.app`; do not run `sudo tund-gui.app`.
-- **Linux:** launch the GUI bundle with the privileges required for TUN setup. You can also run the standalone CLI with `sudo`.
-
-The GUI warns about administrator/root privileges before starting `tund-cli`.
-
-## Key sharing
-
-The GUI starts `tund-cli` with `--key-stdin` so the network key is not exposed in the process list. The copied client command also uses `--key-stdin`; clients can paste or type the shared key when the command asks for it. Use `--key-file` manually if you prefer saving the key for repeated sessions.
-
-## Bundled font
-
-The GUI bundles Space Grotesk under the SIL Open Font License 1.1. The license text is included in `assets/fonts/OFL-SpaceGrotesk.txt`.
-
-## Local build
-
-```powershell
-flutter build windows --release
-```
+`bundledVersion` in `controller.dart` must match `src/app/version.h`, because the app offers an update when the installed service differs.
 
 ```bash
-flutter build macos --release
-flutter build linux --release
+make gui-check   # analyze and test
+make mac-app     # on a Mac: dist/TunD.app
 ```
 
-Release packaging copies the CLI into the GUI bundle/folder during CI. For local manual testing, place the matching `tund-cli` binary beside the GUI executable if the launcher cannot find it.
+The app bundles Space Grotesk under the SIL Open Font License 1.1, see `assets/fonts/OFL-SpaceGrotesk.txt`.

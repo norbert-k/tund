@@ -1,132 +1,200 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../core/privileges.dart';
+import '../core/controller.dart';
+import '../core/setup.dart';
+import '../core/state.dart';
 import '../theme.dart';
-import 'controller/home_controller.dart';
-import 'layout.dart';
+import '../widgets/friend_list.dart';
+import '../widgets/layout.dart';
+import '../widgets/status_card.dart';
 
 class TundHomePage extends StatefulWidget {
-  const TundHomePage({super.key});
+  const TundHomePage({super.key, required this.controller});
+
+  final TundController controller;
 
   @override
   State<TundHomePage> createState() => _TundHomePageState();
 }
 
 class _TundHomePageState extends State<TundHomePage> {
-  final controller = TundHomeController();
+  TundController get controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
-    controller.addListener(onControllerChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showInitialPrivilegeNotice();
-    });
+    controller.start();
   }
 
   @override
   void dispose() {
-    controller.removeListener(onControllerChanged);
     controller.dispose();
     super.dispose();
   }
 
-  void onControllerChanged() {
-    if (!mounted) return;
-    setState(() {});
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (controller.logScroll.hasClients) {
-        controller.logScroll.jumpTo(
-          controller.logScroll.position.maxScrollExtent,
-        );
-      }
-    });
+  Future<void> copy(String address) async {
+    await Clipboard.setData(ClipboardData(text: address));
+    showMessage('Copied $address');
   }
 
-  Future<void> startTund() {
-    return controller.startTund(
-      confirmPrivileges: confirmPrivileges,
-      showError: showError,
-    );
-  }
-
-  Future<void> copyKey() {
-    return controller.copyKey(
-      copyText: copyText,
-      showError: showError,
-      showInfo: showInfo,
-    );
-  }
-
-  Future<void> copyClientCommand() {
-    return controller.copyClientCommand(
-      copyText: copyText,
-      showInfo: showInfo,
-    );
-  }
-
-  Future<void> copyText(String text) {
-    return Clipboard.setData(ClipboardData(text: text));
-  }
-
-  Future<void> showInitialPrivilegeNotice() async {
-    if (controller.privilegeNoticeAccepted || !mounted) return;
-
-    final accepted = await showPrivilegeDialog(
-      context,
-      primaryLabel: 'I understand',
-      showCancel: false,
-      barrierDismissible: false,
-    );
-    if (accepted == true && mounted) {
-      controller.acceptPrivilegeNotice();
+  Future<void> run(Future<void> Function() action) async {
+    try {
+      await action();
+    } on SetupException catch (error) {
+      showMessage(error.message, color: TundColors.red);
     }
   }
 
-  Future<bool> confirmPrivileges() async {
-    if (controller.privilegeNoticeAccepted) return true;
-
-    final accepted = await showPrivilegeDialog(
-      context,
-      primaryLabel: 'Continue',
-      showCancel: true,
-      barrierDismissible: true,
-    );
-    if (accepted == true && mounted) {
-      controller.acceptPrivilegeNotice();
-      return true;
-    }
-    return false;
-  }
-
-  void showError(String message) {
-    showSnackBar(message, TundColors.red);
-  }
-
-  void showInfo(String message) {
-    showSnackBar(message, TundColors.blue);
-  }
-
-  void showSnackBar(String message, Color backgroundColor) {
+  void showMessage(String message, {Color color = TundColors.blue}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: backgroundColor,
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(
+        content: Text(message, style: const TextStyle(color: TundColors.text)),
+        backgroundColor: Color.alphaBlend(
+            color.withValues(alpha: 0.35), TundColors.field),
         behavior: SnackBarBehavior.floating,
+      ));
+  }
+
+  Future<void> confirmUninstall() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove TunD?'),
+        content: const Text(
+            'This removes the background service from this computer. '
+            'Tailscale is not changed.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Remove'),
+          ),
+        ],
       ),
     );
+    if (confirmed == true) await run(controller.uninstall);
   }
 
   @override
   Widget build(BuildContext context) {
-    return TundHomeLayout(
-      controller: controller,
-      onStart: startTund,
-      onStop: controller.stopTund,
-      onCopyKey: copyKey,
-      onCopyClientCommand: copyClientCommand,
+    return Scaffold(
+      body: TundShell(
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header(),
+              const SizedBox(height: 20),
+              TundStatusCard(state: controller.state, onCopy: copy),
+              const SizedBox(height: 16),
+              Expanded(child: body()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget header() {
+    final state = controller.state;
+    return Row(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset('assets/logo.png',
+              width: 44, height: 44, semanticLabel: 'TunD logo'),
+        ),
+        const SizedBox(width: 14),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('TunD',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+              Text('LAN games over Tailscale',
+                  style: TextStyle(color: TundColors.muted, fontSize: 13)),
+            ],
+          ),
+        ),
+        if (state.installed) ...[
+          Semantics(
+            label: 'TunD on or off',
+            child: Switch(
+              value: state.on,
+              onChanged: controller.busy ? null : controller.setOn,
+            ),
+          ),
+          PopupMenuButton<void>(
+            tooltip: 'More',
+            enabled: !controller.busy,
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                onTap: confirmUninstall,
+                child: const Text('Remove TunD from this computer'),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget body() {
+    final state = controller.state;
+    if (state.status == TundStatus.loading) return const SizedBox.shrink();
+    if (!state.installed) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'TunD runs in the background and starts with your computer. '
+            'You are asked for permission once.',
+            style: TextStyle(color: TundColors.muted, height: 1.5),
+          ),
+          const SizedBox(height: 16),
+          setupButton('Set up TunD'),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (controller.updateAvailable) ...[
+          setupButton('Update TunD'),
+          const SizedBox(height: 16),
+        ],
+        Expanded(child: TundFriendList(friends: state.friends, onCopy: copy)),
+        const SizedBox(height: 14),
+        const Text(
+          "When a friend shows up, open your game's LAN mode. "
+          'You can close this window. TunD keeps running and starts with your computer.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: TundColors.muted, fontSize: 13, height: 1.5),
+        ),
+      ],
+    );
+  }
+
+  Widget setupButton(String label) {
+    return FilledButton(
+      onPressed: controller.busy ? null : () => run(controller.install),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(50),
+        backgroundColor: TundColors.blue,
+        foregroundColor: TundColors.bg2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      child: controller.busy
+          ? const SizedBox.square(
+              dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          : Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
     );
   }
 }

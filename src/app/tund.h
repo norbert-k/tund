@@ -10,7 +10,9 @@
 #include <time.h>
 
 #ifdef _WIN32
+#ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0601
+#endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
@@ -155,6 +157,9 @@ typedef enum {
     MODE_SERVER,
     MODE_CLIENT,
     MODE_AUTO,
+    MODE_SERVICE,
+    MODE_INSTALL,
+    MODE_UNINSTALL,
 } tund_mode_t;
 
 typedef struct {

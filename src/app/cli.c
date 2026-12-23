@@ -30,6 +30,8 @@ static void print_usage(const char *prog, bool show_desc) {
             "\n"
             "Modes:\n"
             "  auto     Use Tailscale, no server or key needed (default)\n"
+            "  install  Run auto mode in the background, starting with the computer\n"
+            "  uninstall  Remove the background service\n"
             "  server   Run as hub server (requires public IP)\n"
             "  client   Connect to a server\n"
             "\n"
@@ -63,6 +65,12 @@ static cli_result_t parse_mode(const char *prog, const char *mode, config_t *cfg
         cfg->mode = MODE_CLIENT;
     } else if (strcmp(mode, "auto") == 0) {
         cfg->mode = MODE_AUTO;
+    } else if (strcmp(mode, "service") == 0) {
+        cfg->mode = MODE_SERVICE;
+    } else if (strcmp(mode, "install") == 0) {
+        cfg->mode = MODE_INSTALL;
+    } else if (strcmp(mode, "uninstall") == 0) {
+        cfg->mode = MODE_UNINSTALL;
     } else if (strcmp(mode, "-h") == 0 || strcmp(mode, "--help") == 0) {
         print_usage(prog, true);
         return CLI_EXIT_OK;
@@ -271,7 +279,7 @@ cli_result_t cli_parse(int argc, char *argv[], config_t *cfg) {
         }
     }
 
-    if (cfg->mode == MODE_AUTO) {
+    if (cfg->mode != MODE_SERVER && cfg->mode != MODE_CLIENT) {
         cfg->tui_mode = false;
         return CLI_OK;
     }

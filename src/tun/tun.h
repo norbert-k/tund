@@ -16,6 +16,10 @@ typedef struct {
     int fd;
     char ifname[TUN_IFNAME_MAX];
     int mtu;
+#ifdef __APPLE__
+    uint32_t ip; /* both in network byte order */
+    uint32_t broadcast;
+#endif
 #ifdef _WIN32
     void *adapter;
     void *session;
