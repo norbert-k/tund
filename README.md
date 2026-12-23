@@ -49,6 +49,8 @@ Tailscale connects your PCs, but games cannot find each other over it because it
 
 Click **Set up TunD** and allow it. From then on TunD runs in the background and starts with the computer. You can close the window.
 
+**Steam Deck:** set a password first if you never did, with `passwd` in Konsole. Install Tailscale with [deck-tailscale](https://github.com/tailscale-dev/deck-tailscale). TunD then works in Gaming Mode too, and SteamOS updates keep it.
+
 To update, open the new version and click **Update TunD**. To remove it, use the menu in the corner.
 
 ### 2. Wait for your friends to appear

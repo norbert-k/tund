@@ -7,6 +7,7 @@
 - Auto mode: start TunD without arguments to play LAN games with every PC on your Tailscale network.
 
 - Background service for Windows, Linux and macOS that starts with the computer: `tund-cli install`.
+- Steam Deck: TunD stays installed when SteamOS updates.
 - New desktop app with one screen: set up, on or off, and who is online. Hosting and joining your own server is still possible with `tund-cli`.
 - macOS: programs that shout to `255.255.255.255` or multicast work too.
 - Games that assume a small network and shout to `10.64.x.255` find each other too.

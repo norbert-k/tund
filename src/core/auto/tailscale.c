@@ -39,6 +39,7 @@ static bool read_status(char *buf, size_t size) {
 #else
 #define STATUS_COMMAND                                                                             \
     "PATH=\"$PATH:/usr/bin:/usr/sbin:/usr/local/bin:/opt/homebrew/bin:/opt/tailscale\"; "          \
+    "PATH=\"$PATH:/home/.tailscale-bin/current:/home/.tailscale/bin\"; "                           \
     "if command -v tailscale >/dev/null; then tailscale status; "                                  \
     "else /Applications/Tailscale.app/Contents/MacOS/Tailscale status; fi 2>/dev/null"
 

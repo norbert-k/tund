@@ -26,7 +26,6 @@
     "<key>StandardErrorPath</key><string>/var/log/tund.log</string>\n"                             \
     "</dict></plist>\n"
 #else
-#define DIR_PATH  "/opt/tund"
 #define UNIT_PATH "/etc/systemd/system/tund.service"
 #define UNIT                                                                                       \
     "[Unit]\n"                                                                                     \
@@ -34,16 +33,50 @@
     "After=network.target tailscaled.service\n\n"                                                  \
     "[Service]\n"                                                                                  \
     "ExecStartPre=-/sbin/modprobe tun\n"                                                           \
-    "ExecStart=" DIR_PATH "/tund-cli service\n"                                                    \
+    "ExecStart=%s/tund-cli service\n"                                                              \
     "Restart=always\nRestartSec=5\n\n"                                                             \
     "[Install]\n"                                                                                  \
     "WantedBy=multi-user.target\n"
 #endif
 
-#define PROGRAM DIR_PATH "/tund-cli"
-
+#ifdef __APPLE__
 const char *service_dir(void) {
     return DIR_PATH;
+}
+#else
+/*
+ * SteamOS replaces the system on every update. /home stays, and so do the files in /etc that are
+ * named in this folder.
+ */
+#define KEEP_DIR  "/etc/atomic-update.conf.d"
+#define KEEP_PATH KEEP_DIR "/tund.conf"
+#define KEEP                                                                                       \
+    UNIT_PATH "\n"                                                                                 \
+              "/etc/systemd/system/multi-user.target.wants/tund.service\n" KEEP_PATH "\n"
+
+static bool is_steamos(void) {
+    FILE *f = fopen("/etc/os-release", "r");
+    if (!f) return false;
+    char line[256];
+    bool found = false;
+    while (!found && fgets(line, sizeof(line), f))
+        found = strcmp(line, "ID=steamos\n") == 0 || strcmp(line, "ID=\"steamos\"\n") == 0;
+    fclose(f);
+    return found;
+}
+
+/* Only root can create folders directly in /home, so both places are safe for a root service. */
+const char *service_dir(void) {
+    static const char *dir;
+    if (!dir) dir = is_steamos() ? "/home/.tund" : "/opt/tund";
+    return dir;
+}
+#endif
+
+static const char *program_path(void) {
+    static char path[256];
+    if (!path[0]) snprintf(path, sizeof(path), "%s/tund-cli", service_dir());
+    return path;
 }
 
 static int run(const char *const args[]) {
@@ -88,26 +121,42 @@ static bool copy_file(const char *from, const char *to) {
     return ok && rename(temp, to) == 0;
 }
 
-static bool write_unit(void) {
-    FILE *f = fopen(UNIT_PATH, "w");
+static bool write_file(const char *path, const char *text) {
+    FILE *f = fopen(path, "w");
     if (!f) return false;
-    fputs(UNIT, f);
-    return fclose(f) == 0 && chmod(UNIT_PATH, 0644) == 0;
+    fputs(text, f);
+    return fclose(f) == 0 && chmod(path, 0644) == 0;
+}
+
+static bool write_unit(void) {
+#ifdef __APPLE__
+    return write_file(UNIT_PATH, UNIT);
+#else
+    char unit[1024];
+    snprintf(unit, sizeof(unit), UNIT, service_dir());
+    if (is_steamos()) {
+        mkdir(KEEP_DIR, 0755);
+        if (!write_file(KEEP_PATH, KEEP)) return false;
+    }
+    return write_file(UNIT_PATH, unit);
+#endif
 }
 
 int service_install(void) {
     char self[1024];
     struct stat info;
-    mkdir(DIR_PATH, 0755);
+    const char *dir = service_dir();
+    const char *program = program_path();
+    mkdir(dir, 0755);
     /* Root runs the program from here, so the folder must belong to root and nobody else. */
-    if (lstat(DIR_PATH, &info) != 0 || !S_ISDIR(info.st_mode) || chown(DIR_PATH, 0, 0) != 0 ||
-        chmod(DIR_PATH, 0755) != 0) {
-        LOG_ERROR("Cannot create %s: %s", DIR_PATH, strerror(errno));
+    if (lstat(dir, &info) != 0 || !S_ISDIR(info.st_mode) || chown(dir, 0, 0) != 0 ||
+        chmod(dir, 0755) != 0) {
+        LOG_ERROR("Cannot create %s: %s", dir, strerror(errno));
         return -1;
     }
     if (!own_path(self, sizeof(self)) ||
-        (strcmp(self, PROGRAM) != 0 && !copy_file(self, PROGRAM))) {
-        LOG_ERROR("Cannot copy TunD to %s: %s", PROGRAM, strerror(errno));
+        (strcmp(self, program) != 0 && !copy_file(self, program))) {
+        LOG_ERROR("Cannot copy TunD to %s: %s", program, strerror(errno));
         return -1;
     }
     if (!write_unit()) {
@@ -142,11 +191,14 @@ int service_uninstall(void) {
 #else
     RUN("systemctl", "disable", "--now", "tund");
     unlink(UNIT_PATH);
+    unlink(KEEP_PATH);
     RUN("systemctl", "daemon-reload");
 #endif
-    unlink(PROGRAM);
-    unlink(DIR_PATH "/off");
-    rmdir(DIR_PATH);
+    char off[256];
+    unlink(program_path());
+    snprintf(off, sizeof(off), "%s/off", service_dir());
+    unlink(off);
+    rmdir(service_dir());
     LOG_INFO("Removed.");
     return 0;
 }

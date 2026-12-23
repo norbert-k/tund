@@ -21,6 +21,14 @@ void main() {
     }
   });
 
+  test('writes a menu entry for Linux', () {
+    final entry = menuEntry('/home/deck/.local/share/TunD');
+
+    expect(entry, startsWith('[Desktop Entry]\n'));
+    expect(entry,
+        contains('Exec="/home/deck/.local/share/TunD/tund-gui"\n'));
+  });
+
   test('quotes paths for the macOS prompt', () {
     final script = macSetupScript("/Apps/It's \"mine\"/tund-cli", 'install');
 

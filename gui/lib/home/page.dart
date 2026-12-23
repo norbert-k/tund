@@ -174,7 +174,7 @@ class _TundHomePageState extends State<TundHomePage> {
         const SizedBox(height: 14),
         const Text(
           "When a friend shows up, open your game's LAN mode. "
-          'You can close this window, TunD keeps running.',
+          'You can close this window. TunD keeps running and starts with your computer.',
           textAlign: TextAlign.center,
           style: TextStyle(color: TundColors.muted, fontSize: 13, height: 1.5),
         ),
