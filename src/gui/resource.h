@@ -1,0 +1,6 @@
+#ifndef TUND_GUI_RESOURCE_H
+#define TUND_GUI_RESOURCE_H
+
+#define IDI_TUND 1
+
+#endif /* TUND_GUI_RESOURCE_H */

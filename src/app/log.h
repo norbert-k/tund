@@ -9,9 +9,12 @@ enum log_level {
     LOG_LEVEL_COUNT = 4,
 };
 
+#include <stddef.h>
+
 extern int g_log_level;
 
 void log_msg(enum log_level level, const char *fmt, ...);
+void log_get_last_error(char *out, size_t size);
 
 #define LOG_DEBUG(...) log_msg(LOG_LEVEL_DEBUG, __VA_ARGS__)
 #define LOG_INFO(...)  log_msg(LOG_LEVEL_INFO, __VA_ARGS__)

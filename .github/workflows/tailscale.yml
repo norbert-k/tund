@@ -13,12 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 unzip zip
       - run: make test
-      - run: make windows
+      - run: make windows-app
       - run: make tund-static TARGET=tund-static LDFLAGS="-pthread -static"
       - name: Package
         run: |
           mkdir out
-          cp dist/tund-cli.exe out/TunD.exe
+          cp dist/TunD.exe out/
           cp dist/wintun.dll out/
           (cd out && zip ../tund-tailscale-windows.zip TunD.exe wintun.dll)
           cp tund-static tund-tailscale-linux

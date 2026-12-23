@@ -1,6 +1,7 @@
 #include "log.h"
 #include "tui.h"
 
+#include <pthread.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -32,6 +33,15 @@ static bool log_stderr_supports_color(void) {
 #endif
 }
 
+static pthread_mutex_t last_error_lock = PTHREAD_MUTEX_INITIALIZER;
+static char last_error[256];
+
+void log_get_last_error(char *out, size_t size) {
+    pthread_mutex_lock(&last_error_lock);
+    snprintf(out, size, "%s", last_error);
+    pthread_mutex_unlock(&last_error_lock);
+}
+
 void log_msg(enum log_level level, const char *fmt, ...) {
     if ((int)level < g_log_level) return;
 
@@ -42,6 +52,12 @@ void log_msg(enum log_level level, const char *fmt, ...) {
     va_start(ap, fmt);
     vsnprintf(msg, sizeof(msg), fmt, ap);
     va_end(ap);
+
+    if (idx == LOG_LEVEL_ERROR) {
+        pthread_mutex_lock(&last_error_lock);
+        snprintf(last_error, sizeof(last_error), "%.255s", msg);
+        pthread_mutex_unlock(&last_error_lock);
+    }
 
     if (g_tui_active && tui_events_active()) {
         tui_add_event(idx, msg);

@@ -36,7 +36,7 @@ test_cli_LIBS := $(SITEST_LIB)
 test_cli_SAN_LIBS := $(SAN_SITEST_LIB)
 test_cli_DEPS := src/app/cli.h src/app/log.h $(SITEST_HDR)
 
-test_auto_SRCS := tests/auto/test_tailscale.c src/core/auto/tailscale.c
+test_auto_SRCS := tests/auto/test_auto.c src/core/auto/tailscale.c src/core/auto/broadcast.c
 
 test_server_peers_SRCS := tests/server/test_peers.c src/core/server/peers.c src/core/server/peer_list.c
 test_server_data_SRCS := tests/server/test_data.c src/core/server/data.c src/core/server/peers.c

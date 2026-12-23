@@ -46,6 +46,8 @@ Tailscale connects your PCs, but games cannot find each other over it because it
 1. Download [tund-tailscale-windows.zip](https://github.com/norbert-k/tund/releases/latest/download/tund-tailscale-windows.zip) and extract it.
 2. Double-click `TunD.exe` and accept the administrator prompt. Keep `wintun.dll` in the same folder.
 
+Tick **Start with Windows** to have it always ready. Closing the window keeps TunD running in the tray, and right-clicking the icon quits it. To update, quit TunD and start the new version once.
+
 **Linux and Steam Deck** (on the Deck, use Konsole in Desktop Mode)
 
 ```bash
@@ -62,16 +64,23 @@ chmod +x tund && ./tund
 
 ### 2. Wait for your friends to appear
 
-```text
-Ready. You are 10.64.1.2 (pc). Start your game and use its LAN mode.
-+ keita-pc joined as 10.64.1.1 (12 ms)
-```
+TunD lists every PC on your tailnet that has it open.
 
 ### 3. Play
 
-Open the game's LAN mode. One person hosts and the others join. Leave the TunD window open while you play, and close it when you are done.
+Open the game's LAN mode. One person hosts and the others join. If the game asks which network to use, choose the address TunD shows you. It is your Tailscale address with `100` replaced by `10`.
 
-If the game asks which network to use, choose the address TunD showed you. It is your Tailscale address with `100` replaced by `10`.
+### What works
+
+| Game | What to do |
+|---|---|
+| PC and Steam games with a LAN mode | Nothing. Lobbies show up by themselves. |
+| Games that ask for the host's address | Double-click your friend in TunD to copy it. |
+| Steam games without a LAN mode | They play through Steam, so you do not need TunD. |
+| PC ports and Switch emulators with a LAN mode | If there is a network setting, choose the TunD address. |
+| PPSSPP | The host turns on the built-in ad hoc server. The others enter the host's address. |
+| Emulators that bridge to a network card (pcap) | Do not work, because TunD is not an Ethernet card. |
+| IPX and IPv6 games | Do not work. |
 
 ### If something does not work
 
@@ -79,12 +88,12 @@ If the game asks which network to use, choose the address TunD showed you. It is
 |---|---|
 | `Waiting for Tailscale` | Open Tailscale and connect it. |
 | A friend never appears | Check that they are online in Tailscale and running TunD too. If you changed your Tailscale access rules, allow UDP 9909 between the PCs. |
-| The friend appears but the game finds nothing | Allow the game through the firewall on both PCs, for public networks too. Restart the game after starting TunD. |
-| `Failed to start` | TunD is already running on this PC. |
+| The friend appears but the game finds nothing | Allow the game through the firewall on both PCs, for public networks too. Or, if you trust everyone, tick **Trust friends like a home network** on both. Restart the game after starting TunD. |
+| `Failed to start` or `Could not start` | Another copy of TunD is running, or `wintun.dll` is not next to `TunD.exe`. |
 | Linux: nobody can be reached | Turn off the Tailscale exit node. |
 | Steam Deck asks for a password you never set | Run `passwd` once to set one. |
 
-Games that need IPv6 or IPX do not work.
+On Windows, right-click the tray icon and choose **Show log** for details.
 
 ## Project rationale
 

@@ -38,6 +38,8 @@ Without arguments, TunD runs as a companion to Tailscale (`src/core/auto/`):
 - `100.64.0.0/10` maps one to one onto `10.64.0.0/10`, so `100.64.1.2` becomes `10.64.1.2`. Addresses cannot clash and need no server.
 - PCs greet each other over UDP 9909 every 3 seconds. Packets then go directly between them, and broadcast and multicast go to everyone who answered.
 - TunD listens on the Tailscale address only and adds no encryption of its own. Tailscale already encrypts and authenticates the traffic. A packet is dropped if its virtual source does not match its Tailscale sender.
+- Some games assume a /24 network and shout to `10.64.x.255`. TunD turns that into a real broadcast, unless a PC has that address.
+- When Tailscale disconnects or its address changes, TunD closes its card, waits, and starts over.
 - Tailscale discovery messages are dropped so that Tailscale never routes itself through TunD.
 
 The sections below describe the server and client modes.

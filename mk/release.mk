@@ -1,4 +1,4 @@
-.PHONY: macos-universal windows
+.PHONY: macos-universal windows windows-app
 
 # Windows cross-compilation via mingw-w64
 #   Requires: brew install mingw-w64
@@ -20,6 +20,18 @@ WINTUN_SHA256 := 07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef5
 $(TARGET_WCON): $(WIN_SRCS) | $(DIST)
 	$(CROSS_W64)-gcc $(WIN_CFLAGS) -o $@ $(WIN_SRCS) $(WIN_LIBS)
 	@echo "  ✓ Built $(TARGET_WCON)"
+
+# The windowed app: dist/TunD.exe
+WIN_GUI_TARGET := $(DIST)/TunD.exe
+WIN_GUI_SRCS   := src/gui/main.c src/gui/autostart.c src/app/log.c src/net/network.c $(AUTO_SRC) $(UI_SRC) $(PROTO_SRC) $(WIN_TUN_SRCS)
+WIN_GUI_RES    := src/gui/tund.rc src/gui/tund.manifest src/gui/tund.ico src/gui/resource.h src/app/version.h
+
+$(WIN_GUI_TARGET): $(WIN_GUI_SRCS) $(WIN_GUI_RES) src/gui/autostart.h $(HDRS) | $(DIST)
+	$(CROSS_W64)-windres -Isrc/gui src/gui/tund.rc -O coff -o $(DIST)/tund-res.o
+	$(CROSS_W64)-gcc $(filter-out -D_WIN32_WINNT=%,$(WIN_CFLAGS)) -D_WIN32_WINNT=0x0A00 -Isrc/gui -municode -mwindows -o $@ $(WIN_GUI_SRCS) $(DIST)/tund-res.o $(WIN_LIBS) -lcomctl32 -lgdi32 -lole32
+	@echo "  ✓ Built $@"
+
+windows-app: $(WIN_GUI_TARGET) $(DIST)/wintun.dll
 
 macos-universal: $(MACOS_UNIVERSAL_TARGET)
 

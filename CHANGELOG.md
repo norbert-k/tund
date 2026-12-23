@@ -6,6 +6,9 @@
 
 - Auto mode: start TunD without arguments to play LAN games with every PC on your Tailscale network.
 
+- Windows app: a window and tray icon instead of a console, with auto-start.
+- Games that assume a small network and shout to `10.64.x.255` find each other too.
+- TunD reconnects by itself when Tailscale disconnects or changes its address.
 - Auto mode asks for administrator rights itself on Linux and macOS.
 - Small Tailscale downloads for Windows, Linux and macOS, built for `tailscale-v*` tags.
 
