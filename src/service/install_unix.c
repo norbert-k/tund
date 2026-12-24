@@ -14,6 +14,8 @@
 #define DIR_PATH  "/Library/Application Support/TunD"
 #define LABEL     "io.github.norbert-k.tund"
 #define UNIT_PATH "/Library/LaunchDaemons/" LABEL ".plist"
+#define LOG_PATH  "/var/log/tund.log"
+#define LOADED    "/bin/launchctl print system/" LABEL " >/dev/null 2>&1"
 #define UNIT                                                                                       \
     "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"                                                 \
     "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" "                                      \
@@ -23,7 +25,7 @@
     "<key>ProgramArguments</key><array><string>" DIR_PATH                                          \
     "/tund-cli</string><string>service</string></array>\n"                                         \
     "<key>RunAtLoad</key><true/>\n<key>KeepAlive</key><true/>\n"                                   \
-    "<key>StandardErrorPath</key><string>/var/log/tund.log</string>\n"                             \
+    "<key>StandardErrorPath</key><string>" LOG_PATH "</string>\n"                                  \
     "</dict></plist>\n"
 #else
 #define UNIT_PATH "/etc/systemd/system/tund.service"
@@ -187,7 +189,10 @@ int service_install(void) {
 int service_uninstall(void) {
 #ifdef __APPLE__
     RUN("/bin/launchctl", "bootout", "system/" LABEL);
+    /* bootout can return while the service is still stopping. */
+    for (int i = 0; i < 20 && RUN("/bin/sh", "-c", LOADED) == 0; i++) sleep(1);
     unlink(UNIT_PATH);
+    unlink(LOG_PATH);
 #else
     RUN("systemctl", "disable", "--now", "tund");
     unlink(UNIT_PATH);

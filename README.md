@@ -41,7 +41,7 @@ Tailscale connects your PCs, but games cannot find each other over it because it
 |---|---|
 | Windows | Download and run [TunD-Setup.exe](https://github.com/norbert-k/tund/releases/latest/download/TunD-Setup.exe). That is all. |
 | Linux, Steam Deck (Desktop Mode) | Download [tund-linux.tar.gz](https://github.com/norbert-k/tund/releases/latest/download/tund-linux.tar.gz), extract it and open `tund-gui`. |
-| macOS | Build it once with [Flutter](https://docs.flutter.dev/get-started/install) and Xcode: `make mac-app`, then open `dist/TunD.app`. |
+| macOS | Download [tund-macos.zip](https://github.com/norbert-k/tund/releases/latest/download/tund-macos.zip), extract it, move `TunD.app` to Applications and open it. The first time, allow it in **System Settings → Privacy & Security → Open Anyway**. |
 
 On Linux and macOS, click **Set up TunD** and allow it. The Windows installer does this for you.
 

@@ -24,9 +24,14 @@ python3 "$here/peer_test.py" || result=1
 sleep 3
 /bin/launchctl print system/io.github.norbert-k.tund | grep -q 'state = running' ||
     { echo "::error::not running after an update"; result=1; }
+started=$(date +%s)
 "$cli" uninstall
-if [ -e "/Library/Application Support/TunD" ] || /bin/launchctl print system/io.github.norbert-k.tund >/dev/null 2>&1; then
-    echo "::error::uninstall left something behind"
+echo "::notice::uninstall took $(($(date +%s) - started)) s"
+for left in "/Library/Application Support/TunD" /Library/LaunchDaemons/io.github.norbert-k.tund.plist /var/log/tund.log; do
+    [ ! -e "$left" ] || { echo "::error::uninstall left $left: $(ls -la "$left")"; result=1; }
+done
+if /bin/launchctl print system/io.github.norbert-k.tund >/dev/null 2>&1; then
+    echo "::error::still loaded after uninstall"
     result=1
 fi
 exit $result
