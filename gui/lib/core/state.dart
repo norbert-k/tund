@@ -4,7 +4,10 @@ enum TundStatus {
   loading('Loading', 'Looking for the TunD service.'),
   notInstalled('Not set up', 'Set up TunD once and it is always ready.'),
   off('Off', 'Turn TunD on to play with friends.'),
-  waiting('Waiting for Tailscale', 'Open Tailscale and make sure it is connected.'),
+  waiting(
+    'Waiting for Tailscale',
+    'Open Tailscale and make sure it is connected.',
+  ),
   ready('Ready to play', ''),
   failed('Could not start', '');
 
@@ -35,14 +38,13 @@ class TundState {
   /// Throws a [FormatException] if [text] did not come from the service.
   factory TundState.parse(String text) {
     final json = jsonDecode(text);
-    if (json
-        case {
-          'version': final String version,
-          'status': final String status,
-          'address': final String address,
-          'error': final String error,
-          'friends': final List<dynamic> friends,
-        }) {
+    if (json case {
+      'version': final String version,
+      'status': final String status,
+      'address': final String address,
+      'error': final String error,
+      'friends': final List<dynamic> friends,
+    }) {
       return TundState(
         status: switch (status) {
           'off' => TundStatus.off,
@@ -71,19 +73,18 @@ class TundState {
   bool get on => installed && status != TundStatus.off;
 
   String get description => switch (status) {
-        TundStatus.ready => 'Your address: $address',
-        TundStatus.failed => error,
-        _ => status.description,
-      };
+    TundStatus.ready => 'Your address: $address',
+    TundStatus.failed => error,
+    _ => status.description,
+  };
 }
 
 Friend _parseFriend(Object? json) {
-  if (json
-      case {
-        'name': final String name,
-        'address': final String address,
-        'ping': final int ping,
-      }) {
+  if (json case {
+    'name': final String name,
+    'address': final String address,
+    'ping': final int ping,
+  }) {
     return Friend(name: name, address: address, ping: ping);
   }
   throw FormatException('Not a friend', '$json');

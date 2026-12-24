@@ -60,7 +60,9 @@ class _FriendRow extends StatelessWidget {
                   friend.name,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      color: TundColors.text, fontWeight: FontWeight.w700),
+                    color: TundColors.text,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Text(
                   friend.address,

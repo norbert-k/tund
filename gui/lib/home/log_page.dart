@@ -8,7 +8,8 @@ import '../theme.dart';
 import '../widgets/layout.dart';
 
 Route<void> logPageRoute(TundController controller) => MaterialPageRoute(
-    builder: (context) => TundLogPage(controller: controller));
+  builder: (context) => TundLogPage(controller: controller),
+);
 
 /// The last messages of the background service, newest at the bottom.
 class TundLogPage extends StatefulWidget {
@@ -61,14 +62,17 @@ class _TundLogPageState extends State<TundLogPage> {
                 const BackButton(color: TundColors.text),
                 const SizedBox(width: 8),
                 const Expanded(
-                  child: Text('Log',
-                      style:
-                          TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'Log',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: lines.isEmpty ? null : copy,
-                  icon: Icon(copied ? Icons.check_rounded : Icons.copy_rounded,
-                      size: 18),
+                  icon: Icon(
+                    copied ? Icons.check_rounded : Icons.copy_rounded,
+                    size: 18,
+                  ),
                   label: Text(copied ? 'Copied' : 'Copy all'),
                 ),
               ],
@@ -79,18 +83,24 @@ class _TundLogPageState extends State<TundLogPage> {
                 child: this.lines == null
                     ? const SizedBox.expand()
                     : lines.isEmpty
-                        ? const Center(
-                            child: Text('Nothing here yet.',
-                                style: TextStyle(color: TundColors.muted)),
-                          )
-                        : SelectionArea(
-                            child: ListView.builder(
-                              reverse: true, // stays at the newest line
-                              itemCount: lines.length,
-                              itemBuilder: (context, index) =>
-                                  _LogLine(lines[lines.length - 1 - index]),
-                            ),
-                          ),
+                    ? const Center(
+                        child: Text(
+                          'Nothing here yet.',
+                          style: TextStyle(color: TundColors.muted),
+                        ),
+                      )
+                    : SelectionArea(
+child: Align(
+alignment: Alignment.topLeft,
+child: ListView.builder(
+reverse: true, // stays at the newest line
+shrinkWrap: true,
+itemCount: lines.length,
+itemBuilder: (context, index) =>
+_LogLine(lines[lines.length - 1 - index]),
+),
+),
+),
               ),
             ),
           ],
@@ -110,8 +120,8 @@ class _LogLine extends StatelessWidget {
     final color = line.contains(' ERROR ')
         ? TundColors.red
         : line.contains(' WARN ')
-            ? TundColors.yellow
-            : TundColors.muted;
+        ? TundColors.yellow
+        : TundColors.muted;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Text(line, style: TextStyle(color: color, fontSize: 12.5)),

@@ -11,8 +11,8 @@ const bundledVersion = '3.2';
 
 class TundController extends ChangeNotifier {
   TundController({TundService? service, TundSetup? setup})
-      : _service = service ?? TundService(),
-        _setup = setup ?? TundSetup();
+    : _service = service ?? TundService(),
+      _setup = setup ?? TundSetup();
 
   static const _setupAttempts = 60;
 
@@ -51,23 +51,23 @@ class TundController extends ChangeNotifier {
   }
 
   Future<void> setOn(bool on) => _whileBusy(() async {
-        final next = await _service.setOn(on);
-        if (next != null) _show(next);
-      });
+    final next = await _service.setOn(on);
+    if (next != null) _show(next);
+  });
 
   Future<List<String>> readLog() async => await _service.log() ?? const [];
 
   /// Also updates a service that is already there.
   Future<void> install() => _whileBusy(() async {
-        await _setup.install();
-        // On Windows the permission prompt outlives the command, so wait for the result.
-        for (var i = 0; i < _setupAttempts && !_disposed; i++) {
-          await refresh();
-          if (state.installed && !updateAvailable) return;
-          await Future<void>.delayed(const Duration(seconds: 1));
-        }
-        throw const SetupException('TunD was not set up. Try again.');
-      });
+    await _setup.install();
+    // On Windows the permission prompt outlives the command, so wait for the result.
+    for (var i = 0; i < _setupAttempts && !_disposed; i++) {
+      await refresh();
+      if (state.installed && !updateAvailable) return;
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    throw const SetupException('TunD was not set up. Try again.');
+  });
 
   Future<void> uninstall() => _whileBusy(_setup.uninstall);
 

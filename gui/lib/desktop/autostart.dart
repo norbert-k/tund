@@ -16,21 +16,25 @@ class Autostart {
   /// Returns whether it worked.
   Future<bool> set(bool on) async {
     if (Platform.isWindows) {
-      return _reg(on
-          ? [
-              'add', _runKey, '/v', 'TunD', '/t', 'REG_SZ', //
-              '/d', '"${Platform.resolvedExecutable}" --hidden', '/f',
-            ]
-          : ['delete', _runKey, '/v', 'TunD', '/f']);
+      return _reg(
+        on
+            ? [
+                'add', _runKey, '/v', 'TunD', '/t', 'REG_SZ', //
+                '/d', '"${Platform.resolvedExecutable}" --hidden', '/f',
+              ]
+            : ['delete', _runKey, '/v', 'TunD', '/f'],
+      );
     }
     final file = _file();
     if (file == null) return false;
     try {
       if (on) {
         await file.parent.create(recursive: true);
-        await file.writeAsString(Platform.isMacOS
-            ? macLaunchAgent(Platform.resolvedExecutable)
-            : menuEntry(linuxAppFolder(), hidden: true));
+        await file.writeAsString(
+          Platform.isMacOS
+              ? macLaunchAgent(Platform.resolvedExecutable)
+              : menuEntry(linuxAppFolder(), hidden: true),
+        );
       } else if (await file.exists()) {
         await file.delete();
       }

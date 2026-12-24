@@ -46,8 +46,14 @@ class TrayContent {
 }
 
 class TundTray {
-  TundTray._(this._controller, this._icon, this._menu, this._status,
-      this._power, this._keep);
+  TundTray._(
+    this._controller,
+    this._icon,
+    this._menu,
+    this._status,
+    this._power,
+    this._keep,
+  );
 
   /// Returns null if this desktop has no tray, such as GNOME without its extension.
   static TundTray? create(
@@ -81,14 +87,19 @@ class TundTray {
       icon
         ..setContextMenu(menu)
         // A click opens the menu on a Mac, and the window everywhere else.
-        ..setContextMenuTrigger(Platform.isMacOS
-            ? ContextMenuTrigger.clicked
-            : ContextMenuTrigger.rightClicked)
+        ..setContextMenuTrigger(
+          Platform.isMacOS
+              ? ContextMenuTrigger.clicked
+              : ContextMenuTrigger.rightClicked,
+        )
         ..addListener((event) {
           if (event is TrayIconClickedEvent && !Platform.isMacOS) onOpen();
         });
-      final tray = TundTray._(
-          controller, icon, menu, status, power, [open, log, quit]);
+      final tray = TundTray._(controller, icon, menu, status, power, [
+        open,
+        log,
+        quit,
+      ]);
       tray._update();
       icon.setVisible(true);
       controller.addListener(tray._update);
@@ -137,7 +148,8 @@ class TundTray {
     final image = ImageAsset.fromAsset(name);
     if (image == null) return;
     _icon
-      ..isIconTemplate = Platform.isMacOS // follows the menu bar color
+      ..isIconTemplate = Platform
+          .isMacOS // follows the menu bar color
       ..icon = image;
     _image?.dispose();
     _image = image;

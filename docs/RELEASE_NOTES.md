@@ -2,11 +2,11 @@ Play LAN games with friends over Tailscale. Everyone installs Tailscale and TunD
 
 | System | Download |
 |---|---|
-| Windows | `tund-windows.zip`: extract it, open `TunD.exe` |
+| Windows | `TunD-Setup.exe`: run it |
 | Linux, Steam Deck | `tund-linux.tar.gz`: extract it, open `tund-gui` |
 | macOS | [build it yourself](https://github.com/norbert-k/tund#1-set-up-tund-on-every-pc) for now |
 
-Click **Set up TunD** once. After that it runs in the background and starts with your computer.
+On Linux, click **Set up TunD** once. After that it runs in the background, starts with your computer and shows an icon in the tray.
 
 - Windows may warn about an unknown app, because it is not signed.
 - Everyone needs this version.

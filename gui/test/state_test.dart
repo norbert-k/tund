@@ -7,8 +7,9 @@ import 'package:tund_gui/desktop/tray.dart';
 void main() {
   test('reads an answer from the service', () {
     final state = TundState.parse(
-        '{"version":"3.1","status":"ready","address":"10.64.1.2","error":"",'
-        '"friends":[{"name":"friend-pc","address":"10.64.1.1","ping":12}]}\n');
+      '{"version":"3.1","status":"ready","address":"10.64.1.2","error":"",'
+      '"friends":[{"name":"friend-pc","address":"10.64.1.1","ping":12}]}\n',
+    );
 
     expect(state.status, TundStatus.ready);
     expect(state.on, isTrue);
@@ -24,9 +25,10 @@ void main() {
   });
 
   test('describes itself in the tray', () {
-    const one = TundState(status: TundStatus.ready, friends: [
-      Friend(name: 'friend-pc', address: '10.64.1.1', ping: 12),
-    ]);
+    const one = TundState(
+      status: TundStatus.ready,
+      friends: [Friend(name: 'friend-pc', address: '10.64.1.1', ping: 12)],
+    );
 
     expect(TrayContent.of(one).status, '1 friend online');
     expect(TrayContent.of(one).power, 'Turn off');
@@ -37,10 +39,14 @@ void main() {
   });
 
   test('starts hidden at login', () {
-    expect(menuEntry('/a b', hidden: true),
-        contains('Exec="/a b/tund-gui" --hidden\n'));
-    expect(macLaunchAgent('/Apps/A&B/tund-gui'),
-        contains('<string>/Apps/A&amp;B/tund-gui</string>'));
+    expect(
+      menuEntry('/a b', hidden: true),
+      contains('Exec="/a b/tund-gui" --hidden\n'),
+    );
+    expect(
+      macLaunchAgent('/Apps/A&B/tund-gui'),
+      contains('<string>/Apps/A&amp;B/tund-gui</string>'),
+    );
   });
 
   test('reads a log', () {
@@ -52,16 +58,18 @@ void main() {
     final entry = menuEntry('/home/deck/.local/share/TunD');
 
     expect(entry, startsWith('[Desktop Entry]\n'));
-    expect(entry,
-        contains('Exec="/home/deck/.local/share/TunD/tund-gui"\n'));
+    expect(entry, contains('Exec="/home/deck/.local/share/TunD/tund-gui"\n'));
   });
 
   test('quotes paths for the macOS prompt', () {
     final script = macSetupScript("/Apps/It's \"mine\"/tund-cli", 'install');
 
     expect(
-        script,
-        startsWith(r'''do shell script "'/Apps/It'\\''s \"mine\"/tund-cli' '''
-            r'''install" with administrator privileges'''));
+      script,
+      startsWith(
+        r'''do shell script "'/Apps/It'\\''s \"mine\"/tund-cli' '''
+        r'''install" with administrator privileges''',
+      ),
+    );
   });
 }

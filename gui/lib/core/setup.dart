@@ -20,8 +20,12 @@ class TundSetup {
     // The Windows installer has its own uninstaller, which also removes the app.
     final uninstaller = File('${tundCli().parent.path}\\unins000.exe');
     if (Platform.isWindows && uninstaller.existsSync()) {
-      await Process.start('cmd', ['/c', 'start', '', uninstaller.path],
-          mode: ProcessStartMode.detached);
+      await Process.start('cmd', [
+        '/c',
+        'start',
+        '',
+        uninstaller.path,
+      ], mode: ProcessStartMode.detached);
       return;
     }
     await _run('uninstall');
@@ -31,21 +35,26 @@ class TundSetup {
     final cli = tundCli();
     if (!cli.existsSync()) {
       throw SetupException(
-          '${cli.uri.pathSegments.last} is missing. Keep all TunD files together.');
+        '${cli.uri.pathSegments.last} is missing. Keep all TunD files together.',
+      );
     }
     final ProcessResult result;
     try {
       final (program, args) = setupCommand(cli.path, command);
       result = await Process.run(program, args);
     } on ProcessException {
-      throw SetupException('Run this in a terminal instead:\n'
-          'sudo ${shellQuote(cli.path)} $command');
+      throw SetupException(
+        'Run this in a terminal instead:\n'
+        'sudo ${shellQuote(cli.path)} $command',
+      );
     }
     if (result.exitCode != 0) {
-      throw SetupException(Platform.isLinux
-          ? 'Setup was cancelled or did not finish. On a Steam Deck, set a password first: '
-              'open Konsole and run passwd.'
-          : 'Setup was cancelled or did not finish.');
+      throw SetupException(
+        Platform.isLinux
+            ? 'Setup was cancelled or did not finish. On a Steam Deck, set a password first: '
+                  'open Konsole and run passwd.'
+            : 'Setup was cancelled or did not finish.',
+      );
     }
   }
 }
@@ -82,12 +91,18 @@ Future<void> addToMenu() async {
   final source = File(Platform.resolvedExecutable).parent.path;
   if (source != target) {
     // The old copy may still be open, so it is moved away instead of overwritten.
-    const script = r'mkdir -p "$1" && rm -rf "$1/TunD.new" "$1/TunD.old" && '
+    const script =
+        r'mkdir -p "$1" && rm -rf "$1/TunD.new" "$1/TunD.old" && '
         r'cp -r "$2" "$1/TunD.new" && '
         r'{ [ ! -e "$1/TunD" ] || mv "$1/TunD" "$1/TunD.old"; } && '
         r'mv "$1/TunD.new" "$1/TunD" && rm -rf "$1/TunD.old"';
-    final result =
-        await Process.run('/bin/sh', ['-c', script, 'sh', data, source]);
+    final result = await Process.run('/bin/sh', [
+      '-c',
+      script,
+      'sh',
+      data,
+      source,
+    ]);
     if (result.exitCode != 0) return; // the service works without a menu entry
   }
   try {
@@ -113,7 +128,8 @@ String linuxAppFolder() {
       : File(Platform.resolvedExecutable).parent.path;
 }
 
-String menuEntry(String folder, {bool hidden = false}) => '[Desktop Entry]\n'
+String menuEntry(String folder, {bool hidden = false}) =>
+    '[Desktop Entry]\n'
     'Type=Application\n'
     'Name=TunD\n'
     'Comment=LAN games over Tailscale\n'

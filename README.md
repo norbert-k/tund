@@ -39,15 +39,17 @@ Tailscale connects your PCs, but games cannot find each other over it because it
 
 | System | Do this |
 |---|---|
-| Windows | Download [tund-windows.zip](https://github.com/norbert-k/tund/releases/latest/download/tund-windows.zip), extract it and open `TunD.exe`. |
+| Windows | Download and run [TunD-Setup.exe](https://github.com/norbert-k/tund/releases/latest/download/TunD-Setup.exe). That is all. |
 | Linux, Steam Deck (Desktop Mode) | Download [tund-linux.tar.gz](https://github.com/norbert-k/tund/releases/latest/download/tund-linux.tar.gz), extract it and open `tund-gui`. |
 | macOS | Build it once with [Flutter](https://docs.flutter.dev/get-started/install) and Xcode: `make mac-app`, then open `dist/TunD.app`. |
 
-Click **Set up TunD** and allow it. From then on TunD runs in the background and starts with the computer. You can close the window.
+On Linux and macOS, click **Set up TunD** and allow it. The Windows installer does this for you.
+
+From then on TunD runs in the background and starts with the computer. Closing the window leaves an icon in the tray, or in the menu bar on a Mac. From there you can open TunD, turn it off or see the log.
 
 **Steam Deck:** set a password first if you never did, with `passwd` in Konsole. Install Tailscale with [deck-tailscale](https://github.com/tailscale-dev/deck-tailscale). TunD then works in Gaming Mode too, and SteamOS updates keep it.
 
-To update, open the new version and click **Update TunD**. To remove it, use the menu in the corner.
+To update, run the new installer on Windows, or open the new version and click **Update TunD** elsewhere. To remove it, use the menu in the corner.
 
 ### 2. Wait for your friends to appear
 
@@ -77,8 +79,11 @@ Open the game's LAN mode. One person hosts and the others join. If the game asks
 | A friend never appears | Check that they are online in Tailscale and running TunD too. If you changed your Tailscale access rules, allow UDP 9909 between the PCs. |
 | The friend appears but the game finds nothing | Allow the game through the firewall on both PCs, for public networks too. Restart the game after starting TunD. |
 | `Could not start` | The window says why. It tries again by itself every 10 seconds. |
+| Linux: no tray icon | GNOME needs the [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/). Without it, closing the window ends the app, but TunD keeps running. |
 | Linux: nobody can be reached | Turn off the Tailscale exit node. |
 | Steam Deck asks for a password you never set | Run `passwd` once in Konsole to set one. |
+
+More details are in the log: menu in the corner, **Show log**. **Copy all** is handy when you ask for help.
 
 Without the app: `tund-cli` runs TunD in a terminal, and `tund-cli install` sets up the background service.
 

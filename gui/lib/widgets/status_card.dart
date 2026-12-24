@@ -26,7 +26,10 @@ class TundStatusCard extends StatelessWidget {
                 Text(
                   state.status.label,
                   style: TextStyle(
-                      color: color, fontSize: 18, fontWeight: FontWeight.w700),
+                    color: color,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -50,18 +53,18 @@ class TundStatusCard extends StatelessWidget {
 }
 
 Color statusColor(TundStatus status) => switch (status) {
-      TundStatus.ready => TundColors.green,
-      TundStatus.waiting => TundColors.yellow,
-      TundStatus.failed => TundColors.red,
-      TundStatus.notInstalled => TundColors.blue2,
-      TundStatus.loading || TundStatus.off => TundColors.muted,
-    };
+  TundStatus.ready => TundColors.green,
+  TundStatus.waiting => TundColors.yellow,
+  TundStatus.failed => TundColors.red,
+  TundStatus.notInstalled => TundColors.blue2,
+  TundStatus.loading || TundStatus.off => TundColors.muted,
+};
 
 IconData statusIcon(TundStatus status) => switch (status) {
-      TundStatus.ready => Icons.sports_esports_rounded,
-      TundStatus.waiting => Icons.hourglass_top_rounded,
-      TundStatus.failed => Icons.error_outline_rounded,
-      TundStatus.notInstalled => Icons.download_rounded,
-      TundStatus.loading => Icons.sync_rounded,
-      TundStatus.off => Icons.power_settings_new_rounded,
-    };
+  TundStatus.ready => Icons.sports_esports_rounded,
+  TundStatus.waiting => Icons.hourglass_top_rounded,
+  TundStatus.failed => Icons.error_outline_rounded,
+  TundStatus.notInstalled => Icons.download_rounded,
+  TundStatus.loading => Icons.sync_rounded,
+  TundStatus.off => Icons.power_settings_new_rounded,
+};

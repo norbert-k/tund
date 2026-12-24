@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.2
+
+### Added
+
+- Tray icon that shows how many friends are online, with on, off and log.
+- Log page in the app.
+- Windows installer, with a Start menu entry and a normal uninstaller.
+- Only one copy of the app opens at a time.
+
 ## 3.1
 
 ### Added

@@ -14,12 +14,15 @@ class FakeService extends TundService {
   Future<TundState?> status() async => state;
 
   @override
-  Future<List<String>?> log() async =>
-      ['2026-12-24 10:00:00 INFO  Ready.', '2026-12-24 10:00:01 WARN  Hm.'];
+  Future<List<String>?> log() async => [
+    '2026-12-24 10:00:00 INFO  Ready.',
+    '2026-12-24 10:00:01 WARN  Hm.',
+  ];
 
   @override
-  Future<TundState?> setOn(bool on) async => state =
-      on ? ready : const TundState(status: TundStatus.off, version: bundledVersion);
+  Future<TundState?> setOn(bool on) async => state = on
+      ? ready
+      : const TundState(status: TundStatus.off, version: bundledVersion);
 }
 
 class FakeSetup extends TundSetup {
@@ -70,9 +73,12 @@ void main() {
   });
 
   Future<void> open(WidgetTester tester) async {
-    await tester.pumpWidget(TundApp(
+    await tester.pumpWidget(
+      TundApp(
         controller: TundController(service: service, setup: setup),
-        autostart: autostart));
+        autostart: autostart,
+      ),
+    );
     await tester.pumpAndSettle();
   }
 

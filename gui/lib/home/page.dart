@@ -81,12 +81,19 @@ class _TundHomePageState extends State<TundHomePage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(
-        content: Text(message, style: const TextStyle(color: TundColors.text)),
-        backgroundColor: Color.alphaBlend(
-            color.withValues(alpha: 0.35), TundColors.field),
-        behavior: SnackBarBehavior.floating,
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: const TextStyle(color: TundColors.text),
+          ),
+          backgroundColor: Color.alphaBlend(
+            color.withValues(alpha: 0.35),
+            TundColors.field,
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   Future<void> confirmUninstall() async {
@@ -95,8 +102,9 @@ class _TundHomePageState extends State<TundHomePage> {
       builder: (context) => AlertDialog(
         title: const Text('Remove TunD?'),
         content: const Text(
-            'This removes the background service from this computer. '
-            'Tailscale is not changed.'),
+          'This removes the background service from this computer. '
+          'Tailscale is not changed.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -139,18 +147,26 @@ class _TundHomePageState extends State<TundHomePage> {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.asset('assets/logo.png',
-              width: 44, height: 44, semanticLabel: 'TunD logo'),
+          child: Image.asset(
+            'assets/logo.png',
+            width: 44,
+            height: 44,
+            semanticLabel: 'TunD logo',
+          ),
         ),
         const SizedBox(width: 14),
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('TunD',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-              Text('LAN games over Tailscale',
-                  style: TextStyle(color: TundColors.muted, fontSize: 13)),
+              Text(
+                'TunD',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+              ),
+              Text(
+                'LAN games over Tailscale',
+                style: TextStyle(color: TundColors.muted, fontSize: 13),
+              ),
             ],
           ),
         ),
@@ -212,7 +228,9 @@ class _TundHomePageState extends State<TundHomePage> {
           setupButton('Update TunD'),
           const SizedBox(height: 16),
         ],
-        Expanded(child: TundFriendList(friends: state.friends, onCopy: copy)),
+        Expanded(
+          child: TundFriendList(friends: state.friends, onCopy: copy),
+        ),
         const SizedBox(height: 14),
         const Text(
           "When a friend shows up, open your game's LAN mode. "
@@ -235,7 +253,9 @@ class _TundHomePageState extends State<TundHomePage> {
       ),
       child: controller.busy
           ? const SizedBox.square(
-              dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
           : Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
     );
   }

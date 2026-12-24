@@ -20,8 +20,11 @@ class TundService {
   Future<T?> _request<T>(String command, T Function(String) parse) async {
     Socket? socket;
     try {
-      socket = await Socket.connect(InternetAddress.loopbackIPv4, _port,
-          timeout: _timeout);
+      socket = await Socket.connect(
+        InternetAddress.loopbackIPv4,
+        _port,
+        timeout: _timeout,
+      );
       socket.write('tund 1 $command\n');
       final text = await const Utf8Decoder(allowMalformed: true)
           .bind(socket)

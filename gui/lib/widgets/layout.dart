@@ -53,7 +53,8 @@ class TundPanel extends StatelessWidget {
         color: tinted ? color.withValues(alpha: 0.10) : TundColors.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-            color: tinted ? color.withValues(alpha: 0.34) : TundColors.border),
+          color: tinted ? color.withValues(alpha: 0.34) : TundColors.border,
+        ),
       ),
       child: child,
     );

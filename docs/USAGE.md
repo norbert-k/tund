@@ -4,7 +4,7 @@
 
 | Asset | Contents |
 |---|---|
-| `tund-windows.zip` | The app, `tund-cli.exe` and `wintun.dll`. Keep all files together. |
+| `TunD-Setup.exe` | Installs the app, `tund-cli.exe` and `wintun.dll` in `C:\Program Files\TunD`. |
 | `tund-linux.tar.gz` | The app and `tund-cli`. |
 
 The examples below use `./tund-cli`.
