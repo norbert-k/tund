@@ -1,0 +1,2 @@
+TRAY tund Active icons [(64, 64)]  tip ['', 'TunD: 2 friends online', '']
+MENU [('2 friends online', False), ('separator', True), ('Open TunD', True), ('Turn off', True), ('Show log', True), ('separator', True), ('Quit TunD app', True)]

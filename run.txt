@@ -1,0 +1,6 @@
+
+(io.github.danterolle.tund.gui:4918): dbind-WARNING **: 08:41:49.208: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(io.github.danterolle.tund.gui:4918): Atk-CRITICAL **: 08:41:50.698: atk_socket_embed: assertion 'plug_id != NULL' failed
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(126)] Using the Impeller rendering backend (OpenGLESSDF).
+second start exit 0, copies 1
