@@ -1,0 +1,30 @@
+name: Preview
+on:
+  push:
+    branches: [tray-and-logs]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: '3.47.9', cache: true}
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev xvfb imagemagick xdotool
+      - run: |
+          mkdir /tmp/out; cd gui; set +e
+          (flutter pub get && dart format lib test; flutter analyze; flutter test; flutter build linux --release) > /tmp/out/log.txt 2>&1
+          cp pubspec.lock /tmp/out/; (cd ..; git diff > /tmp/out/generated.patch)
+          cat > /tmp/fake.py <<'P'
+          import socket,json
+          s=socket.socket(); s.setsockopt(1,2,1); s.bind(('127.0.0.1',9910)); s.listen()
+          st={"version":"3.2","status":"ready","address":"10.64.1.2","error":"","friends":[{"name":"friend-pc","address":"10.64.1.1","ping":12},{"name":"steamdeck","address":"10.64.1.3","ping":4}]}
+          lg={"log":["2026-12-24 10:20:58 INFO  TunD 3.2 started, turned on.","2026-12-24 10:20:58 INFO  Looking for Tailscale...","2026-12-24 10:20:59 WARN  Waiting for Tailscale. Open it and make sure it says Connected.","2026-12-24 10:21:19 INFO  Ready. You are 10.64.1.2 (pc). Start your game and use its LAN mode.","2026-12-24 10:21:22 INFO  + friend-pc joined as 10.64.1.1 (12 ms)","2026-12-24 10:21:24 INFO  + steamdeck joined as 10.64.1.3 (4 ms)"]}
+          while 1:
+              c,_=s.accept(); r=c.recv(99); c.sendall((json.dumps(lg if b'log' in r else st)+"\n").encode()); c.close()
+          P
+          python3 /tmp/fake.py &
+          export LIBGL_ALWAYS_SOFTWARE=1; Xvfb :9 -screen 0 480x680x24 & sleep 2; export DISPLAY=:9
+          dbus-run-session -- bash -c 'build/linux/x64/release/bundle/tund-gui > /tmp/out/run.txt 2>&1 & sleep 9; import -window root /tmp/out/main.png; xdotool mousemove 436 50 click 1; sleep 2; import -window root /tmp/out/menu.png; xdotool mousemove 340 60 click 1; sleep 3; import -window root /tmp/out/log.png; build/linux/x64/release/bundle/tund-gui; echo "second start exit $?, copies $(pgrep -c tund-gui)" >> /tmp/out/run.txt; ldd build/linux/x64/release/bundle/tund-gui build/linux/x64/release/bundle/lib/*.so | grep -iE "not found|appindicator" >> /tmp/out/run.txt'
+          cd /tmp/out; git init -q -b ci-preview; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm preview
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-preview

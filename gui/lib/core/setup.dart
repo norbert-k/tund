@@ -16,7 +16,16 @@ class TundSetup {
     if (Platform.isLinux) await addToMenu();
   }
 
-  Future<void> uninstall() => _run('uninstall');
+  Future<void> uninstall() async {
+    // The Windows installer has its own uninstaller, which also removes the app.
+    final uninstaller = File('${tundCli().parent.path}\\unins000.exe');
+    if (Platform.isWindows && uninstaller.existsSync()) {
+      await Process.start('cmd', ['/c', 'start', '', uninstaller.path],
+          mode: ProcessStartMode.detached);
+      return;
+    }
+    await _run('uninstall');
+  }
 
   Future<void> _run(String command) async {
     final cli = tundCli();
@@ -67,9 +76,8 @@ String shellQuote(String value) => "'${value.replaceAll("'", r"'\''")}'";
 
 /// Copies the app to the home folder, which system updates never touch, and adds it to the menu.
 Future<void> addToMenu() async {
-  final home = Platform.environment['HOME'];
-  if (home == null) return;
-  final data = Platform.environment['XDG_DATA_HOME'] ?? '$home/.local/share';
+  final data = _linuxDataFolder();
+  if (data == null) return;
   final target = '$data/TunD';
   final source = File(Platform.resolvedExecutable).parent.path;
   if (source != target) {
@@ -91,10 +99,24 @@ Future<void> addToMenu() async {
   }
 }
 
-String menuEntry(String folder) => '[Desktop Entry]\n'
+String? _linuxDataFolder() {
+  final home = Platform.environment['HOME'];
+  if (home == null) return null;
+  return Platform.environment['XDG_DATA_HOME'] ?? '$home/.local/share';
+}
+
+/// The permanent copy if there is one, otherwise where the app runs from.
+String linuxAppFolder() {
+  final installed = '${_linuxDataFolder()}/TunD';
+  return File('$installed/tund-gui').existsSync()
+      ? installed
+      : File(Platform.resolvedExecutable).parent.path;
+}
+
+String menuEntry(String folder, {bool hidden = false}) => '[Desktop Entry]\n'
     'Type=Application\n'
     'Name=TunD\n'
     'Comment=LAN games over Tailscale\n'
-    'Exec="$folder/tund-gui"\n'
+    'Exec="$folder/tund-gui"${hidden ? ' --hidden' : ''}\n'
     'Icon=$folder/data/flutter_assets/assets/logo.png\n'
     'Categories=Network;Game;\n';

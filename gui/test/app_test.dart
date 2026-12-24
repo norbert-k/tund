@@ -5,12 +5,17 @@ import 'package:tund_gui/core/controller.dart';
 import 'package:tund_gui/core/service.dart';
 import 'package:tund_gui/core/setup.dart';
 import 'package:tund_gui/core/state.dart';
+import 'package:tund_gui/desktop/autostart.dart';
 
 class FakeService extends TundService {
   TundState? state;
 
   @override
   Future<TundState?> status() async => state;
+
+  @override
+  Future<List<String>?> log() async =>
+      ['2026-12-24 10:00:00 INFO  Ready.', '2026-12-24 10:00:01 WARN  Hm.'];
 
   @override
   Future<TundState?> setOn(bool on) async => state =
@@ -33,6 +38,19 @@ class FakeSetup extends TundSetup {
   Future<void> uninstall() async => service.state = null;
 }
 
+class FakeAutostart extends Autostart {
+  bool on = false;
+
+  @override
+  Future<bool> isOn() async => on;
+
+  @override
+  Future<bool> set(bool on) async {
+    this.on = on;
+    return true;
+  }
+}
+
 const ready = TundState(
   status: TundStatus.ready,
   version: bundledVersion,
@@ -43,15 +61,18 @@ const ready = TundState(
 void main() {
   late FakeService service;
   late FakeSetup setup;
+  late FakeAutostart autostart;
 
   setUp(() {
     service = FakeService();
     setup = FakeSetup(service);
+    autostart = FakeAutostart();
   });
 
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(TundApp(
-        controller: TundController(service: service, setup: setup)));
+        controller: TundController(service: service, setup: setup),
+        autostart: autostart));
     await tester.pumpAndSettle();
   }
 
@@ -64,6 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ready to play'), findsOneWidget);
     expect(find.text('friend-pc'), findsOneWidget);
+    expect(autostart.on, isTrue);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -113,6 +135,34 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('Not set up'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('shows and closes the log', (tester) async {
+    service.state = ready;
+    await open(tester);
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show log'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('INFO  Ready.'), findsOneWidget);
+    expect(find.textContaining('WARN  Hm.'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('friend-pc'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('switches the tray icon at login', (tester) async {
+    service.state = ready;
+    autostart.on = true;
+    await open(tester);
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tray icon at login'));
+    await tester.pumpAndSettle();
+    expect(autostart.on, isFalse);
     await tester.pumpWidget(const SizedBox());
   });
 }

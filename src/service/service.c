@@ -11,7 +11,7 @@
 #endif
 
 #define RETRY_SECONDS 10
-#define REPLY_MAX     65536
+#define REPLY_MAX     (256 * 1024)
 
 static atomic_bool g_on;
 static atomic_bool g_off_requested; /* tells "off" apart from the computer shutting down */
@@ -40,6 +40,7 @@ static void set_on(bool on) {
         if (f) fclose(f);
         atomic_store(&g_off_requested, true);
     }
+    if (on != atomic_load(&g_on)) LOG_INFO("Turned %s from the app.", on ? "on" : "off");
     atomic_store(&g_on, on);
     if (!on) tund_request_stop();
 }
@@ -98,6 +99,18 @@ static void build_reply(reply_t *reply) {
     add(reply, "]}\n");
 }
 
+static void add_log_line(void *context, const char *line) {
+    reply_t *reply = context;
+    if (reply->text[reply->used - 1] != '[') add(reply, ",");
+    add_string(reply, line);
+}
+
+static void build_log(reply_t *reply) {
+    add(reply, "{\"log\":[");
+    log_visit_recent(add_log_line, reply);
+    add(reply, "]}\n");
+}
+
 static void answer(socket_t client) {
     static char text[REPLY_MAX];
     char line[64];
@@ -110,15 +123,18 @@ static void answer(socket_t client) {
     }
     line[used] = '\0';
 
-    if (strcmp(line, "tund 1 on") == 0)
-        set_on(true);
-    else if (strcmp(line, "tund 1 off") == 0)
-        set_on(false);
-    else if (strcmp(line, "tund 1 status") != 0)
-        return;
-
     reply_t reply = {.text = text};
-    build_reply(&reply);
+    if (strcmp(line, "tund 1 log") == 0) {
+        build_log(&reply);
+    } else {
+        if (strcmp(line, "tund 1 on") == 0)
+            set_on(true);
+        else if (strcmp(line, "tund 1 off") == 0)
+            set_on(false);
+        else if (strcmp(line, "tund 1 status") != 0)
+            return;
+        build_reply(&reply);
+    }
     size_t sent = 0;
     while (sent < reply.used) {
         int n = (int)send(client, text + sent, reply.used - sent, 0);
@@ -182,6 +198,7 @@ int service_run(void) {
     pthread_t tid;
     if (pthread_create(&tid, NULL, listen_thread, &server) != 0) return -1;
     pthread_detach(tid);
+    LOG_INFO("TunD " TUND_VERSION " started, %s.", atomic_load(&g_on) ? "turned on" : "turned off");
 
     for (;;) {
         if (atomic_load(&g_on)) {

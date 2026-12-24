@@ -97,7 +97,11 @@ int service_uninstall(void) {
     char path[MAX_PATH + 32];
     run_cmd("schtasks", "/end /tn " TASK_NAME);
     run_cmd("schtasks", "/delete /f /tn " TASK_NAME);
-    for (size_t i = 0; i < FILE_COUNT; i++) {
+    /* The Windows installer put these files there and removes them itself. */
+    char own_dir[MAX_PATH];
+    bool installed_by_setup =
+        running_dir(own_dir, sizeof(own_dir)) && _stricmp(own_dir, service_dir()) == 0;
+    for (size_t i = 0; i < FILE_COUNT && !installed_by_setup; i++) {
         snprintf(path, sizeof(path), "%s\\%s", service_dir(), g_files[i]);
         for (int j = 0; j < 20 && !DeleteFileA(path) && GetLastError() != ERROR_FILE_NOT_FOUND &&
                         GetLastError() != ERROR_PATH_NOT_FOUND;

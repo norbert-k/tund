@@ -88,3 +88,11 @@ Friend _parseFriend(Object? json) {
   }
   throw FormatException('Not a friend', '$json');
 }
+
+/// Throws a [FormatException] if [text] is not a log from the service.
+List<String> parseLog(String text) {
+  if (jsonDecode(text) case {'log': final List<dynamic> lines}) {
+    return [for (final line in lines) '$line'];
+  }
+  throw FormatException('Not a log from TunD', text);
+}

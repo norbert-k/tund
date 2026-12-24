@@ -16,6 +16,9 @@ extern int g_log_level;
 void log_msg(enum log_level level, const char *fmt, ...);
 void log_get_last_error(char *out, size_t size);
 
+/* Calls visit for each of the last messages, oldest first. visit must not log. */
+void log_visit_recent(void (*visit)(void *context, const char *line), void *context);
+
 #define LOG_DEBUG(...) log_msg(LOG_LEVEL_DEBUG, __VA_ARGS__)
 #define LOG_INFO(...)  log_msg(LOG_LEVEL_INFO, __VA_ARGS__)
 #define LOG_WARN(...)  log_msg(LOG_LEVEL_WARN, __VA_ARGS__)

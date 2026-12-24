@@ -7,7 +7,7 @@ import 'setup.dart';
 import 'state.dart';
 
 /// The version of the service that this app brings along. Same as src/app/version.h.
-const bundledVersion = '3.1';
+const bundledVersion = '3.2';
 
 class TundController extends ChangeNotifier {
   TundController({TundService? service, TundSetup? setup})
@@ -54,6 +54,8 @@ class TundController extends ChangeNotifier {
         final next = await _service.setOn(on);
         if (next != null) _show(next);
       });
+
+  Future<List<String>> readLog() async => await _service.log() ?? const [];
 
   /// Also updates a service that is already there.
   Future<void> install() => _whileBusy(() async {

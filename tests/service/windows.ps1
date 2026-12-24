@@ -1,6 +1,6 @@
 # Installs the service with the real network driver on a throwaway Windows machine.
 # Only Tailscale itself is pretend. Run by GitHub Actions, not meant for your own PC.
-param([Parameter(Mandatory)][string]$Cli)
+param([Parameter(Mandatory)][string]$Cli, [Parameter(Mandatory)][string]$Setup)
 $ErrorActionPreference = 'Stop'
 
 function Ask($command) {
@@ -66,6 +66,52 @@ try {
     if (Test-Path "$env:ProgramFiles\TunD") { throw 'files left behind' }
     if (Get-ScheduledTask TunD -ErrorAction SilentlyContinue) { throw 'task left behind' }
     Write-Output '::notice::install, off, on, update and uninstall work'
+
+    $step = 'setup'
+    $folder = "$env:ProgramFiles\TunD"
+    $app = "$folder\TunD.exe"
+    $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+    foreach ($round in 'install', 'update') {
+        Start-Process $Setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+        Wait-For ready | Out-Null
+        if (-not (Test-Path $app)) { throw "no app after $round" }
+        if ($round -eq 'install') { Start-Process $app '--first-run' } # must not block the update
+        Start-Sleep 10
+        if ($round -eq 'install' -and -not (Get-Process TunD -ErrorAction SilentlyContinue)) { throw 'the app does not stay open' }
+        if ($round -eq 'install' -and -not (Get-ItemProperty $run).TunD) { throw 'the app does not start at login' }
+    }
+
+    $step = 'app'
+    Start-Process $app '--hidden'
+    Start-Sleep 8
+    $process = @(Get-Process TunD)
+    if ($process[0].MainWindowHandle -ne 0) { throw 'the window is not hidden' }
+    Start-Process $app # shows the window of the first copy
+    Start-Sleep 5
+    $process = @(Get-Process TunD)
+    if ($process.Count -ne 1) { throw "$($process.Count) copies are running" }
+    if ($process[0].MainWindowHandle -eq 0) { throw 'the window does not come back' }
+    if ($env:SCREENSHOT) {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        $size = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+        $picture = [Drawing.Bitmap]::new($size.Width, $size.Height)
+        [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+        $picture.Save($env:SCREENSHOT)
+    }
+    $process[0].CloseMainWindow() | Out-Null
+    Start-Sleep 2
+    $process = @(Get-Process TunD -ErrorAction SilentlyContinue)
+    if ($process.Count -ne 1 -or $process[0].MainWindowHandle -ne 0) { throw 'closing does not hide it in the tray' }
+
+    $step = 'remove'
+    Start-Process "$folder\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+    Start-Sleep 5
+    if (Ask status) { throw 'still running' }
+    if (Get-Process TunD -ErrorAction SilentlyContinue) { throw 'the app is still open' }
+    if (Test-Path $app) { throw 'files left behind' }
+    if (Get-ScheduledTask TunD -ErrorAction SilentlyContinue) { throw 'task left behind' }
+    if ((Get-ItemProperty $run).TunD) { throw 'still starts at login' }
+    Write-Output '::notice::the installer, tray app, second start, update and removal work'
 } catch {
     Write-Output "::error::$step`: $($_.Exception.Message -replace '\s+', ' ')"
     exit 1

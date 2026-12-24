@@ -4,15 +4,22 @@ import 'package:flutter/services.dart';
 import '../core/controller.dart';
 import '../core/setup.dart';
 import '../core/state.dart';
+import '../desktop/autostart.dart';
 import '../theme.dart';
 import '../widgets/friend_list.dart';
 import '../widgets/layout.dart';
 import '../widgets/status_card.dart';
+import 'log_page.dart';
 
 class TundHomePage extends StatefulWidget {
-  const TundHomePage({super.key, required this.controller});
+  const TundHomePage({
+    super.key,
+    required this.controller,
+    required this.autostart,
+  });
 
   final TundController controller;
+  final Autostart autostart;
 
   @override
   State<TundHomePage> createState() => _TundHomePageState();
@@ -20,11 +27,15 @@ class TundHomePage extends StatefulWidget {
 
 class _TundHomePageState extends State<TundHomePage> {
   TundController get controller => widget.controller;
+  bool startsAtLogin = false;
 
   @override
   void initState() {
     super.initState();
     controller.start();
+    widget.autostart.isOn().then((on) {
+      if (mounted) setState(() => startsAtLogin = on);
+    });
   }
 
   @override
@@ -36,6 +47,26 @@ class _TundHomePageState extends State<TundHomePage> {
   Future<void> copy(String address) async {
     await Clipboard.setData(ClipboardData(text: address));
     showMessage('Copied $address');
+  }
+
+  Future<void> setStartsAtLogin(bool on) async {
+    final worked = await widget.autostart.set(on);
+    if (!mounted) return;
+    if (worked) {
+      setState(() => startsAtLogin = on);
+    } else {
+      showMessage('That could not be changed.', color: TundColors.red);
+    }
+  }
+
+  Future<void> install() async {
+    await controller.install();
+    if (!startsAtLogin) await setStartsAtLogin(true);
+  }
+
+  Future<void> uninstall() async {
+    await controller.uninstall();
+    if (startsAtLogin) await setStartsAtLogin(false);
   }
 
   Future<void> run(Future<void> Function() action) async {
@@ -78,7 +109,7 @@ class _TundHomePageState extends State<TundHomePage> {
         ],
       ),
     );
-    if (confirmed == true) await run(controller.uninstall);
+    if (confirmed == true) await run(uninstall);
   }
 
   @override
@@ -136,6 +167,17 @@ class _TundHomePageState extends State<TundHomePage> {
             enabled: !controller.busy,
             itemBuilder: (context) => [
               PopupMenuItem(
+                onTap: () =>
+                    Navigator.of(context).push(logPageRoute(controller)),
+                child: const Text('Show log'),
+              ),
+              CheckedPopupMenuItem(
+                checked: startsAtLogin,
+                onTap: () => setStartsAtLogin(!startsAtLogin),
+                child: const Text('Tray icon at login'),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
                 onTap: confirmUninstall,
                 child: const Text('Remove TunD from this computer'),
               ),
@@ -184,7 +226,7 @@ class _TundHomePageState extends State<TundHomePage> {
 
   Widget setupButton(String label) {
     return FilledButton(
-      onPressed: controller.busy ? null : () => run(controller.install),
+      onPressed: controller.busy ? null : () => run(install),
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(50),
         backgroundColor: TundColors.blue,

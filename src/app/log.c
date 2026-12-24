@@ -33,13 +33,34 @@ static bool log_stderr_supports_color(void) {
 #endif
 }
 
-static pthread_mutex_t last_error_lock = PTHREAD_MUTEX_INITIALIZER;
+#define RECENT_LINES 300
+#define RECENT_WIDTH 256
+
+static pthread_mutex_t recent_lock = PTHREAD_MUTEX_INITIALIZER; /* protects everything below */
 static char last_error[256];
+static char recent[RECENT_LINES][RECENT_WIDTH];
+static unsigned recent_count; /* all messages so far, the oldest ones are overwritten */
+
+static void remember(int level, const struct tm *tm, const char *msg) {
+    pthread_mutex_lock(&recent_lock);
+    if (level == LOG_LEVEL_ERROR) snprintf(last_error, sizeof(last_error), "%.255s", msg);
+    snprintf(recent[recent_count++ % RECENT_LINES], RECENT_WIDTH,
+             "%04d-%02d-%02d %02d:%02d:%02d %s %.200s", tm->tm_year + 1900, tm->tm_mon + 1,
+             tm->tm_mday, tm->tm_hour, tm->tm_min, tm->tm_sec, log_level_str[level], msg);
+    pthread_mutex_unlock(&recent_lock);
+}
+
+void log_visit_recent(void (*visit)(void *context, const char *line), void *context) {
+    pthread_mutex_lock(&recent_lock);
+    unsigned first = recent_count > RECENT_LINES ? recent_count - RECENT_LINES : 0;
+    for (unsigned i = first; i < recent_count; i++) visit(context, recent[i % RECENT_LINES]);
+    pthread_mutex_unlock(&recent_lock);
+}
 
 void log_get_last_error(char *out, size_t size) {
-    pthread_mutex_lock(&last_error_lock);
+    pthread_mutex_lock(&recent_lock);
     snprintf(out, size, "%s", last_error);
-    pthread_mutex_unlock(&last_error_lock);
+    pthread_mutex_unlock(&recent_lock);
 }
 
 void log_msg(enum log_level level, const char *fmt, ...) {
@@ -53,20 +74,16 @@ void log_msg(enum log_level level, const char *fmt, ...) {
     vsnprintf(msg, sizeof(msg), fmt, ap);
     va_end(ap);
 
-    if (idx == LOG_LEVEL_ERROR) {
-        pthread_mutex_lock(&last_error_lock);
-        snprintf(last_error, sizeof(last_error), "%.255s", msg);
-        pthread_mutex_unlock(&last_error_lock);
-    }
+    time_t t = time(NULL);
+    struct tm tm;
+    localtime_r(&t, &tm);
+    remember(idx, &tm, msg);
 
     if (g_tui_active && tui_events_active()) {
         tui_add_event(idx, msg);
         return;
     }
 
-    time_t t = time(NULL);
-    struct tm tm;
-    localtime_r(&t, &tm);
     bool color = log_stderr_supports_color();
     fprintf(stderr, "%s[%02d:%02d:%02d] [%s] %s%s\n", color ? log_level_color[idx] : "", tm.tm_hour,
             tm.tm_min, tm.tm_sec, log_level_str[idx], msg, color ? LOG_RESET : "");
