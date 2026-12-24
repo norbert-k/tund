@@ -90,17 +90,17 @@ class _TundLogPageState extends State<TundLogPage> {
                         ),
                       )
                     : SelectionArea(
-child: Align(
-alignment: Alignment.topLeft,
-child: ListView.builder(
-reverse: true, // stays at the newest line
-shrinkWrap: true,
-itemCount: lines.length,
-itemBuilder: (context, index) =>
-_LogLine(lines[lines.length - 1 - index]),
-),
-),
-),
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: ListView.builder(
+                            reverse: true, // stays at the newest line
+                            shrinkWrap: true,
+                            itemCount: lines.length,
+                            itemBuilder: (context, index) =>
+                                _LogLine(lines[lines.length - 1 - index]),
+                          ),
+                        ),
+                      ),
               ),
             ),
           ],

@@ -32,7 +32,10 @@ Future<void> startDesktop(
     },
   );
   if (firstRun) await Autostart().set(true);
-  if (tray == null) return showWindow(); // a hidden window could not be found again
+  if (tray == null) {
+    await showWindow(); // a hidden window could not be found again
+    return;
+  }
 
   // Closing only hides the window once something really shows the icon.
   while (!await _trayIsVisible()) {

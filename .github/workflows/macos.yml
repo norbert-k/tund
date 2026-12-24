@@ -3,13 +3,13 @@ name: macOS
 # Separate from the other systems, because GitHub often has no free Mac and nothing should wait.
 on:
   push:
-    branches: [main]
+    branches: [main, tray-and-logs]
     tags: ['tailscale-v*']
   workflow_dispatch:
 
 jobs:
   app:
-    runs-on: macos-26
+    runs-on: macos-26-intel # the only kind that got a machine
     permissions:
       contents: write
     steps:
@@ -19,6 +19,14 @@ jobs:
           flutter-version: '3.47.9'
           cache: true
       - run: make test mac-app
+      - run: sudo tests/service/macos.sh dist/TunD.app/Contents/MacOS/tund-cli
+      - name: Open the app
+        run: |
+          open dist/TunD.app && sleep 12
+          pgrep -lf tund-gui || { echo "::error::the app does not stay open"; exit 1; }
+          lipo -info dist/TunD.app/Contents/MacOS/tund-gui dist/TunD.app/Contents/MacOS/tund-cli
+          codesign --verify --deep --strict dist/TunD.app
+          echo "::notice::the app opens and its signature is valid"
       - run: ditto -c -k --keepParent dist/TunD.app tund-macos.zip
       - uses: actions/upload-artifact@v4
         with:
