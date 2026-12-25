@@ -9,6 +9,10 @@
 - Windows installer, with a Start menu entry and a normal uninstaller.
 - Only one copy of the app opens at a time.
 
+### Fixed
+
+- Recompia did not list TunD, because the Windows network card had "VPN" in its name.
+
 ## 3.1
 
 ### Added

@@ -12,7 +12,8 @@ int tun_open(tun_device_t *dev) {
     if (wintun_load() < 0) return -1;
 
     WINTUN_ADAPTER_HANDLE adapter = wintun_open_adapter(L"Tund");
-    if (!adapter) adapter = wintun_create_adapter(L"Tund", L"Tund VPN");
+    /* Windows shows this as "TunD Tunnel". Some games hide cards with "VPN" in the name. */
+    if (!adapter) adapter = wintun_create_adapter(L"Tund", L"TunD");
     if (!adapter) {
         LOG_ERROR(
             "Cannot create/open Wintun adapter (error %lu). Accept the UAC prompt and try again.",
